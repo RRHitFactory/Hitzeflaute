@@ -40,6 +40,7 @@ export default function SetupPage() {
     } catch (err) {
       console.error("Failed to start game:", err);
       setError(err instanceof Error ? err.message : "Failed to start game");
+      setLoading(false);
     }
   };
 
