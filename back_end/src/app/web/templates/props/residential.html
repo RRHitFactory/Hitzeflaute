@@ -1,0 +1,156 @@
+{% macro prop_residential(colour, x, y, scale) -%}
+<g transform="translate({{ x - 30 * scale }}, {{ y - 40 * scale }}) scale({{ scale }})" class="residential-interactive">
+  <g class="prop-drawing" pointer-events="none">
+    <g filter="url(#shadow-2d-residential)">
+      <rect
+        x="35"
+        y="0"
+        width="4"
+        height="10"
+        fill="#475569"
+        stroke="#334155"
+        stroke-width="0.5"
+      />
+      <rect
+        x="10"
+        y="5"
+        width="30"
+        height="25"
+        fill="#cbd5e1"
+        stroke="#475569"
+        stroke-width="0.5"
+        opacity="0.6"
+      />
+      <rect
+        x="5"
+        y="10"
+        width="40"
+        height="30"
+        fill="url(#wall-grad-2d)"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <rect
+        x="9"
+        y="5"
+        width="32"
+        height="1"
+        fill="#cbd5e1"
+        stroke="#475569"
+        stroke-width="0.5"
+        opacity="0.8"
+      />
+      <rect
+        x="4"
+        y="10"
+        width="42"
+        height="1"
+        fill="#e2e8f0"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <path
+        d="M 7 5 L 25 0 L 43 5 Z"
+        fill="#c53030"
+        stroke="#991b1b"
+        stroke-width="0.5"
+        opacity="0.8"
+      />
+      <path
+        d="M 2 10 L 25 0 L 48 10 Z"
+        fill="url(#roof-grad-2d)"
+        stroke="#991b1b"
+        stroke-width="0.5"
+      />
+      <path
+        d="M-6 38 L 54 38 L 48 44 L 0 44 Z"
+        fill="{{ colour }}"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <path
+        d="M 0 40 L 48 40 L 44 43 L 4 43 Z"
+        fill="#4b5563"
+        opacity="0.1"
+      />
+      <path
+        d="M 0 44 L 48 44 L 48 46 L 0 46 Z"
+        fill="{{ colour }}"
+        opacity="0.9"
+      />
+      <path
+        d="M 48 44 L 54 38 L 54 40 L 48 46 Z"
+        fill="{{ colour }}"
+        opacity="0.85"
+      />
+      <path
+        d="M 0 44 L 48 44 L 48 45 L 0 45 Z"
+        fill="#ffffff"
+        opacity="0.3"
+      />
+      <path
+        d="M 5 40 L 48 40 L 44 43 L 8 43 Z"
+        fill="#4b5563"
+        opacity="0.1"
+      />
+      <rect x="5" y="15" width="40" height="3" fill="{{ colour }}" />
+      <rect x="5" y="15" width="40" height="1" fill="#ffffff" opacity="0.4" />
+      <rect
+        x="13"
+        y="24"
+        width="10"
+        height="14"
+        fill="#6b7280"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <circle cx="28" cy="32" r="0.5" fill="#e2e8f0" />
+      <rect
+        x="30"
+        y="20"
+        width="10"
+        height="12"
+        fill="#0f172a"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <rect
+        x="30"
+        y="20"
+        width="10"
+        height="12"
+        fill="#38bdf8"
+        opacity="0.3"
+      />
+      <g class="house-light">
+        <rect
+          x="30"
+          y="20"
+          width="10"
+          height="12"
+          fill="#facc15"
+          stroke="#475569"
+          opacity="0.6"
+        />
+      </g>
+      <line
+        x1="35"
+        y1="20"
+        x2="35"
+        y2="32"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <line
+        x1="30"
+        y1="26"
+        x2="40"
+        y2="26"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+    </g>
+  </g>
+  <rect class="prop-hit" x="-6" y="0" width="60" height="46" fill="transparent" />
+</g>
+{%- endmacro %}

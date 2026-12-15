@@ -227,3 +227,9 @@ front_end/.eslintcache
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
 
+
+# Specs and plans (kept out of the repo)
+docs/
+
+# Tailwind standalone CLI downloaded by make css
+.tools/

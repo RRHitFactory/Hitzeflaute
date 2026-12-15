@@ -1,0 +1,19 @@
+{# The hover info for every bus, line and asset, copied into the info panel while the item is hovered. #}
+{% macro info_template(info) -%}
+<template id="info-{{ info.key }}">
+  <h4 class="font-semibold text-gray-900 text-sm{% if info.rows %} border-b border-gray-200 pb-1{% endif %}">{{ info.title }}</h4>
+  {% if info.rows %}
+  <div class="space-y-1">
+    {% for label, value in info.rows %}
+    <div data-row class="flex justify-between text-xs">
+      <span class="text-gray-600 font-medium">{{ label }}:</span>
+      <span class="text-gray-900">{{ value }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</template>
+{%- endmacro %}
+{% for bus in grid.buses %}{{ info_template(bus.info) }}{% endfor %}
+{% for line in grid.lines %}{{ info_template(line.info) }}{% endfor %}
+{% for asset in grid.assets %}{{ info_template(asset.info) }}{% endfor %}

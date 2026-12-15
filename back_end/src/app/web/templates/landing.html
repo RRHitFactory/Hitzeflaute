@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body_class %}min-h-screen bg-gray-300 flex items-center justify-center{% endblock %}
+{% block content %}
+<div class="bg-gray-400 rounded-lg shadow-lg p-8 max-w-md w-full text-center">
+  <h1 class="text-3xl font-bold text-black mb-8">Power Flow Game</h1>
+  <div class="space-y-4">
+    <form method="post" action="/lobby">
+      <button type="submit" class="w-full bg-blue-600 text-white py-4 px-6 rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors">Create lobby</button>
+    </form>
+    <a href="/setup" class="block w-full bg-green-600 text-white py-4 px-6 rounded-lg text-lg font-medium hover:bg-green-700 transition-colors">Local multiplayer</a>
+  </div>
+</div>
+{% endblock %}

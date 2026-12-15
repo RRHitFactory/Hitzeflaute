@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Power Flow Game · Game {{ game_id }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/props.css">
+<script src="/static/app.js" defer></script>
+{% endblock %}
+{% block body_class %}min-h-screen bg-gray-100{% endblock %}
+{% block content %}
+{% include "_defs.html" %}
+<div id="game-shell" class="view-normal" hx-ext="sse" sse-connect="/sse/game/{{ game_id }}">
+  <header class="bg-gray-200 shadow-sm border-b">
+    <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-4 md:flex-row flex-col md:items-center items-start gap-4">
+        <h1 class="text-2xl font-bold text-gray-900 flex-shrink-0 text-center w-full md:w-auto">Power Flow Game</h1>
+        <div class="flex items-center gap-4 md:flex-row flex-col items-start md:items-center w-full md:w-auto">
+          <div class="flex items-center gap-2">
+            <div id="connection-dot" class="group flex items-center gap-2">
+              <div class="w-3 h-3 rounded-full bg-yellow-500 group-data-[state=open]:bg-green-500 group-data-[state=error]:bg-red-500"></div>
+              <span class="text-sm text-gray-600 group-data-[state]:hidden">Connecting...</span>
+              <span class="text-sm text-gray-600 hidden group-data-[state=open]:inline">Connected</span>
+              <span class="text-sm text-gray-600 hidden group-data-[state=error]:inline">Disconnected</span>
+            </div>
+          </div>
+          <div id="view-toggle" class="flex items-center gap-2 bg-white rounded-lg shadow-sm border p-1 w-[300px]" hidden>
+            <button type="button" data-view-mode="normal" aria-pressed="true" class="flex-1 py-1 rounded-md text-sm font-medium transition-colors border border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 aria-pressed:bg-blue-100 aria-pressed:text-blue-800 aria-pressed:border-blue-200">Normal View</button>
+            <button type="button" data-view-mode="market" aria-pressed="false" class="flex-1 py-1 rounded-md text-sm font-medium transition-colors border border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 aria-pressed:bg-green-100 aria-pressed:text-green-800 aria-pressed:border-green-200">Market View</button>
+          </div>
+          <div id="game-status" class="flex-shrink-0"></div>
+        </div>
+      </div>
+      <div id="notice-banner"></div>
+    </div>
+  </header>
+  <div id="announcement-slot" sse-swap="announce"></div>
+  <div id="clearing-slot" sse-swap="clearing" hx-target="#controls" hx-swap="innerHTML" hidden></div>
+  <main class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div id="game-view" hx-get="/game/{{ game_id }}/view" hx-trigger="load, sse:changed" hx-swap="innerHTML"></div>
+  </main>
+</div>
+{% endblock %}

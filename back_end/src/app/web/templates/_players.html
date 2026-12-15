@@ -1,0 +1,25 @@
+<div class="w-full">
+  <table id="player-table" class="w-full divide-y divide-gray-200 table-fixed">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="w-[30%] px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Player</th>
+        <th class="w-[40%] px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Money</th>
+        <th class="w-[30%] px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ice Creams</th>
+      </tr>
+    </thead>
+    <tbody class="bg-white divide-y divide-gray-200">
+      {% for player in view.players %}
+        <tr data-player-id="{{ player.player_id }}"{% if player.is_viewer %} class="bg-yellow-50 border-l-4 border-yellow-400"{% endif %}>
+          <td class="px-2 py-2 whitespace-nowrap">
+            <div class="flex items-center gap-2">
+              <div class="w-5 h-5 rounded-full border border-gray-300 flex-shrink-0 mt-[2px]" style="background-color: {{ player.colour }}" title="{{ player.name }}"></div>
+              <span class="font-medium text-gray-900 leading-none text-sm">{{ player.trigram }}</span>
+            </div>
+          </td>
+          <td data-column="money" class="px-2 py-2 whitespace-nowrap text-sm text-gray-900">${{ "{:,.0f}".format(player.money) }}</td>
+          <td data-column="ice-creams" class="px-2 py-2 whitespace-nowrap text-sm text-gray-900">{{ "{:g}".format(player.ice_creams) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

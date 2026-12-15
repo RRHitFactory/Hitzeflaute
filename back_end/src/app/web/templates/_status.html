@@ -1,0 +1,11 @@
+{# Round and phase, swapped into the page header with every view. #}
+<div id="game-status" class="flex-shrink-0" hx-swap-oob="true">
+  <div class="flex flex-col md:flex-row items-start md:items-center w-80 gap-2">
+    <div class="w-full md:w-20 flex justify-center md:justify-start">
+      <span class="text-sm text-gray-600 font-medium whitespace-nowrap">Round {{ view.round }}</span>
+    </div>
+    <div class="w-full md:w-80 flex justify-center md:justify-start">
+      <div data-phase-pill class="inline-block px-3 py-1 rounded-full text-sm font-medium {{ phase_info.colour_classes }} cursor-help whitespace-nowrap" title="{{ phase_info.description }}">{{ phase_info.display_name }} Phase</div>
+    </div>
+  </div>
+</div>

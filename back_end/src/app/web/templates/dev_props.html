@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "props/prop.html" import prop %}
+{% from "props/fallback.html" import prop_fallback %}
+{% block title %}Props Gallery{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/props.css">{% endblock %}
+{% block body_class %}bg-gray-100 min-h-screen p-8{% endblock %}
+{% block content %}
+{% include "_defs.html" %}
+<h1 class="text-3xl font-bold mb-8 text-center">Props Gallery</h1>
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+  {% for name in prop_names %}
+  <div class="bg-white rounded-lg shadow-lg p-4 flex flex-col items-center">
+    <h2 class="text-lg font-semibold mb-4">{{ name }}</h2>
+    <svg width="200" height="200" viewBox="0 0 200 200" class="border border-gray-300 rounded-md">
+      {{ prop(name, colour, 100, 100, 1) }}
+    </svg>
+  </div>
+  {% endfor %}
+  <div class="bg-white rounded-lg shadow-lg p-4 flex flex-col items-center">
+    <h2 class="text-lg font-semibold mb-4">fallback</h2>
+    <svg width="200" height="200" viewBox="0 0 200 200" class="border border-gray-300 rounded-md">
+      {% for letter in ["G", "L", "F"] %}
+      {{ prop_fallback(colour, 50 + 50 * loop.index0, 100, letter) }}
+      {% endfor %}
+    </svg>
+  </div>
+</div>
+{% endblock %}

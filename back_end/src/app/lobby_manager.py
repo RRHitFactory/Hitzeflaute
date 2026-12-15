@@ -19,19 +19,24 @@ class LobbyManager:
         """Get a lobby by game ID"""
         return self._lobbies.get(game_id)
 
+    def join_refusal(self, game_id: GameId, player_name: str) -> str | None:
+        """Why a new player of this name cannot join the lobby, or None when they can."""
+        lobby = self.get_lobby(game_id)
+        if lobby is None:
+            return f"There is no lobby {game_id}."
+        if lobby.is_full():
+            return f"The lobby is full: it holds {lobby.max_players} players."
+        if lobby.is_started:
+            return "The game has already started."
+        if player_name.lower() in [player.name.lower() for player in lobby.players.values()]:
+            return f"The name {player_name} is already taken."
+        return None
+
     def join_lobby(self, game_id: GameId, player_name: str) -> LobbyPlayer | None:
         """Join an existing lobby"""
-
         lobby = self.get_lobby(game_id)
-        if not lobby:
+        if lobby is None or self.join_refusal(game_id=game_id, player_name=player_name) is not None:
             return None
-        if lobby.is_full():
-            return None
-        if lobby.is_started:
-            return None
-        if player_name.lower() in [p.name.lower() for p in lobby.players.values()]:
-            return None  # Player name already
-
         return lobby.add_player(player_name)
 
     def leave_lobby(self, game_id: GameId, player_id: PlayerId) -> bool:

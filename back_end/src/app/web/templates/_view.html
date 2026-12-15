@@ -1,0 +1,17 @@
+{% include "_status.html" %}
+{% if view.notices %}{% include "_banner.html" %}{% endif %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div id="grid-panel" class="lg:col-span-2 order-2 lg:order-none">
+    {% include "_grid.html" %}
+  </div>
+  <div class="space-y-6 order-1 lg:order-none">
+    <div id="controls">
+      {% include "_controls.html" %}
+    </div>
+    <div class="bg-gray-200 rounded-lg shadow-sm border p-4">
+      <h3 class="text-lg font-bold mb-4 text-black">Players</h3>
+      {% include "_players.html" %}
+    </div>
+    {% if view.bidding is not none %}{% include "_bidding.html" %}{% endif %}
+  </div>
+</div>

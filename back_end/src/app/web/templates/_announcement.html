@@ -1,0 +1,31 @@
+{# A win or loss modal; the close button dismisses the dialog without script. #}
+{% set is_win = announcement.emoji == "🎉" %}
+<style>
+  @keyframes melt {
+    0% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.1) rotate(5deg); }
+    100% { transform: scale(0.9) rotate(-5deg); }
+  }
+  .melted-ice-cream { animation: melt 2s infinite ease-in-out; display: inline-block; }
+</style>
+<dialog open class="fixed inset-0 z-50 flex h-full w-full max-h-none max-w-none items-center justify-center bg-black/75 [&:not([open])]:hidden">
+  <div class="relative mx-4 w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl">
+    <div class="mb-6">
+      <div class="mb-4 text-6xl{% if not is_win %} melted-ice-cream{% endif %}">{{ announcement.emoji }}</div>
+    </div>
+    <h2 class="mb-4 text-2xl font-bold {{ 'text-green-600' if is_win else 'text-red-600' }}">{{ announcement.title }}</h2>
+    {% for line in announcement.lines %}
+      {% if is_win %}
+        <h2 class="mb-4 text-2xl font-bold text-red-600">{{ line }}</h2>
+      {% else %}
+        <div class="mb-6">
+          <div class="text-4xl">😢</div>
+          <div class="mt-2 text-lg text-gray-600">{{ line }}</div>
+        </div>
+      {% endif %}
+    {% endfor %}
+    <form method="dialog">
+      <button type="submit" class="mt-6 rounded-lg px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90 {{ 'bg-green-500 hover:bg-green-600' if is_win else 'bg-red-500 hover:bg-red-600' }}">Close</button>
+    </form>
+  </div>
+</dialog>

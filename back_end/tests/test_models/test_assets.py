@@ -69,3 +69,11 @@ class TestAssets(BaseTest):
         asset_ids = repo.asset_ids
         for aid in asset_ids:
             self.assertTrue(repo.asset_is_freezer(aid))
+
+    def test_remaining_ice_creams_come_from_each_player_freezer_in_the_order_asked(self) -> None:
+        def make_freezer(asset_id: int, owner: int, health: int) -> AssetInfo:
+            return AssetInfo(id=AssetId(asset_id), owner_player=PlayerId(owner), asset_type=AssetType.LOAD, bus=BusId(0), power_expected=1.0, power_std=0.0, is_freezer=True, health=health)
+
+        generator = AssetInfo(id=AssetId(1), owner_player=PlayerId(1), asset_type=AssetType.GENERATOR, bus=BusId(0), power_expected=1.0, power_std=0.0, health=9)
+        repo = AssetRepo([generator, make_freezer(asset_id=11, owner=1, health=5), make_freezer(asset_id=12, owner=2, health=3)])
+        self.assertEqual(repo.get_remaining_ice_creams_multi([PlayerId(2), PlayerId(1)]), [3, 5])

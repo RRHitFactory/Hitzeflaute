@@ -157,7 +157,7 @@ class AssetRepo(PolarRepo[AssetRepoSchema, AssetInfo, AssetId]):
 
     def get_remaining_ice_creams_multi(self, player_ids: list[PlayerId]) -> list[int]:
         int_ids = [int(id) for id in player_ids]
-        df = self.df.filter(pl.col("id").is_in(player_ids)).select(["id", "health"])
+        df = self.df.filter(is_freezer, pl.col("owner_player").is_in(int_ids)).select(pl.col("owner_player").alias("id"), "health")
         return reorder(x=df, ids=int_ids)["health"].to_list()
 
     def get_remaining_ice_creams(self, player_id: PlayerId) -> int:

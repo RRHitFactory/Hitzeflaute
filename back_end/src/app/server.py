@@ -5,22 +5,25 @@ with WebSocket connections for real-time message communication.
 """
 
 import socket
-from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from src.app.game_manager import GameManager
+from src.app.game_manager import FrontEndMessageHandler, GameManager
 from src.app.game_repo.file_game_repo import FileGameStateRepo
 from src.app.game_ws_manager import GameWebSocketConnectionManager
 from src.app.lobby_manager import LobbyManager
 from src.app.lobby_ws_manager import LobbyWebSocketConnectionManager
 from src.app.routes.game import get_game_rest_router, get_game_ws_router
 from src.app.routes.lobby import get_lobby_rest_router, get_lobby_ws_router
+from src.app.web.broadcaster import Broadcaster
+from src.app.web.rendering import STATIC_DIR
+from src.app.web.routes import get_web_router
 from src.engine.engine import Engine
+from src.ids import GameId
+from src.models.message import GameToPlayerMessage, GameUpdate
 
 
 def get_local_ip():
@@ -34,6 +37,21 @@ def get_local_ip():
     finally:
         s.close()
     return ip
+
+
+class FanOutFrontEnd:
+    """Passes every engine reply and game update to each front end in turn, so the websocket and the web front ends both see them."""
+
+    def __init__(self, handlers: list[FrontEndMessageHandler]) -> None:
+        self.handlers = handlers
+
+    async def handle_player_messages(self, msgs: list[GameToPlayerMessage]) -> None:
+        for handler in self.handlers:
+            await handler.handle_player_messages(msgs=msgs)
+
+    async def broadcast_to_players(self, game_id: GameId, message: GameUpdate) -> None:
+        for handler in self.handlers:
+            await handler.broadcast_to_players(game_id=game_id, message=message)
 
 
 # Initialize FastAPI app
@@ -54,7 +72,7 @@ app.add_middleware(
         "capacitor://localhost",
         f"http://{get_local_ip()}:8000",
         f"http://{get_local_ip()}:3000",
-        "*"
+        "*",
     ],  # React dev server + mobile origins + local network IP
     allow_credentials=True,
     allow_methods=["*"],
@@ -65,7 +83,8 @@ app.add_middleware(
 
 game_repo = FileGameStateRepo()
 game_ws_manager = GameWebSocketConnectionManager()
-game_manager = GameManager(game_repo=game_repo, game_engine=Engine(), front_end=game_ws_manager)
+web_broadcaster = Broadcaster()
+game_manager = GameManager(game_repo=game_repo, game_engine=Engine(), front_end=FanOutFrontEnd(handlers=[web_broadcaster, game_ws_manager]))
 
 lobby_ws_manager = LobbyWebSocketConnectionManager()
 lobby_manager = LobbyManager(game_manager=game_manager)
@@ -86,27 +105,9 @@ app.include_router(game_ws_router)
 app.include_router(game_rest_router)
 
 
-# Frontend static file serving
-frontend_dist_path = Path(__file__).parent.parent.parent.parent / "front_end" / "dist"
-if frontend_dist_path.exists():
-    app.mount(
-        "/static",
-        StaticFiles(directory=str(frontend_dist_path / "static")),
-        name="static",
-    )
-
-
-@app.get("/")
-async def serve_react_app():
-    """Serve the React application"""
-    index_path = frontend_dist_path / "index.html"
-    if index_path.exists():
-        return FileResponse(str(index_path))
-    else:
-        return HTMLResponse(
-            content="<h1>PowerFlowGame Server</h1><p>Frontend not built. Run <code>npm run build</code> in the front_end directory.</p>",
-            status_code=200,
-        )
+# Server-rendered web front end
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.include_router(get_web_router(game_manager=game_manager, lobby_manager=lobby_manager, game_repo=game_repo, broadcaster=web_broadcaster))
 
 
 # Health check endpoint

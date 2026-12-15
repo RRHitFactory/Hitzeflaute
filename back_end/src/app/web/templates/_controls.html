@@ -1,0 +1,40 @@
+{% macro clearing_auction(extra_class="") %}
+  <div data-controls="auction" class="{{ extra_class }} bg-gray-200 rounded-lg shadow-sm border p-6 flex items-center justify-center">
+    <div class="text-center">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+      <h3 class="text-lg font-bold text-gray-900">Clearing auction</h3>
+    </div>
+  </div>
+{% endmacro %}
+{% if view.phase.name == "DA_AUCTION" %}
+  {{ clearing_auction() }}
+{% elif view.phase.name == "GAME_OVER" %}
+  <div data-controls="game-over" class="bg-gray-200 rounded-lg shadow-sm border p-6">
+    <h3 class="text-lg font-bold text-black">Game over</h3>
+  </div>
+{% elif view.viewer.controls_enabled %}
+  <div data-controls="your-turn" class="bg-gray-200 rounded-lg shadow-sm border p-6">
+    <h3 class="text-lg font-bold text-black">Your turn</h3>
+    {% for player in view.players if player.player_id == view.viewer.player_id %}
+      <div class="flex justify-left items-center gap-3 pt-2 pb-4">
+        <div class="w-8 h-8 rounded-full border border-gray-300 flex-shrink-0 mt-[2px]" style="background-color: {{ player.colour }}" title="{{ player.name }}"></div>
+        <span class="font-medium text-gray-900 leading-none text-lg">{{ player.trigram }}</span>
+      </div>
+    {% endfor %}
+    <form hx-post="/game/{{ view.game_id }}/end_turn" hx-target="#game-view" hx-swap="innerHTML"{% if view.end_turn_clears_auction %} hx-indicator="#controls" hx-disabled-elt="#end-turn, [data-bid-asset]"{% endif %}>
+      <button id="end-turn" type="submit" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"{% if not view.end_turn_enabled %} disabled{% endif %}>End Turn</button>
+    </form>
+  </div>
+  {% if view.end_turn_clears_auction %}{{ clearing_auction(extra_class="clearing-indicator") }}{% endif %}
+{% else %}
+  <div data-controls="waiting" class="bg-gray-200 rounded-lg shadow-sm border p-6">
+    {% if view.viewer.waiting_for %}
+      <h3 class="text-lg font-bold text-black">Waiting for player{% if view.viewer.waiting_for | length > 1 %}s{% endif %}<span class="waiting-ellipsis" aria-hidden="true"></span></h3>
+      <ul id="waiting-for" class="flex flex-col gap-2 mt-4">
+        {% for name in view.viewer.waiting_for %}
+          <li class="text-lg font-medium text-gray-900">{{ name }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endif %}

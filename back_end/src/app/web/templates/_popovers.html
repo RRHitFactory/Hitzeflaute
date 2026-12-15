@@ -1,0 +1,74 @@
+{# Market results for each bus and line, shown one at a time in market view. Each market table is transposed: one column per asset. #}
+{% macro popover_header(title) -%}
+<div class="flex justify-between items-center mb-2">
+  <h4 class="font-semibold text-gray-900 text-sm">{{ title }}</h4>
+  <button type="button" data-popover-close class="text-gray-400 hover:text-gray-600 text-lg font-bold" aria-label="Close">×</button>
+</div>
+{%- endmacro %}
+
+{% macro market_table(table, kind, heading) -%}
+{% if table.rows %}
+<table class="w-full text-xs mt-3" data-table="{{ kind }}">
+  <thead>
+    <tr class="text-gray-600">
+      <th class="pb-1 pr-2 text-left">{{ heading }}</th>
+      {% for row in table.rows %}
+      <th class="pb-1 pr-2 text-center font-bold {{ 'text-gray-300' if row.out_of_the_money else 'text-black' }}">{{ row.cells[0] }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for column in table.columns[1:] %}
+    {% set cell_index = loop.index %}
+    <tr class="border-t border-gray-100">
+      <td class="py-1 pr-2 text-gray-600 font-medium text-left">{{ column }}</td>
+      {% for row in table.rows %}
+      <td class="py-1 pr-2 text-center {{ 'text-gray-300' if row.out_of_the_money else 'text-black' }}">{{ row.cells[cell_index] }}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{%- endmacro %}
+
+{% for bus in grid.buses if bus.popover %}
+{% set popover = bus.popover %}
+<div id="popover-bus-{{ bus.bus_id }}" class="market-only w-[300px] text-xs bg-white border border-gray-200 rounded-lg shadow-xl p-3 pointer-events-auto" hidden>
+  {{ popover_header("Bus " ~ bus.bus_id ~ " Market Results") }}
+  <div class="space-y-2 pr-2">
+    <div class="flex justify-between text-xs">
+      <span class="text-gray-600 font-medium">Market Price:</span>
+      <span class="text-gray-900 font-bold" data-price>{{ popover.price }} €/MWh</span>
+    </div>
+    <div class="flex justify-between text-xs">
+      <span class="text-gray-600 font-medium">Net Position:</span>
+      <span class="text-gray-900 font-bold" data-net-position>{{ popover.net_position }}{% if popover.net_power %} {{ popover.net_power }}{% endif %}</span>
+    </div>
+    {{ market_table(popover.generation, "generation", "Generator") }}
+    {{ market_table(popover.load, "load", "Load") }}
+    {% if popover.generation.rows | selectattr("at_the_money") | first or popover.load.rows | selectattr("at_the_money") | first %}
+    <div class="mt-2 text-xs text-gray-500 italic">* Price-setting bid</div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+{% for line in grid.lines if line.popover %}
+{% set popover = line.popover %}
+<div id="popover-line-{{ line.line_id }}" class="market-only w-[300px] text-xs bg-white border border-gray-200 rounded-lg shadow-xl p-3 pointer-events-auto" hidden>
+  {{ popover_header("Line " ~ line.line_id ~ " Market Results") }}
+  <table class="w-full text-xs">
+    <tbody>
+      {% set fields = [("health", popover.health), ("capacity", popover.capacity), ("flow", popover.flow)] %}
+      {% if popover.direction is not none %}{% set fields = fields + [("direction", popover.direction), ("price_spread", popover.spread)] %}{% endif %}
+      {% for field, value in fields %}
+      <tr class="border-t border-gray-100" data-field="{{ field }}">
+        <td class="py-1 pr-2 text-gray-600 font-medium">{{ field }}</td>
+        <td class="py-1 pr-2 font-bold {{ 'text-red-600' if field == 'price_spread' and popover.spread_negative else 'text-gray-900' }}">{{ value }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}

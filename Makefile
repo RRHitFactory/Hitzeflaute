@@ -13,9 +13,22 @@ endif
 VENV_PY := $(shell if [ -f back_end/.venv/bin/python ]; then echo back_end/.venv/bin/python; elif [ -f back_end/.venv/Scripts/python.exe ]; then echo back_end/.venv/Scripts/python.exe; else echo python; fi)
 VENV_PY := $(shell if [ -f back_end/.venv/bin/python ]; then echo back_end/.venv/bin/python; elif [ -f back_end/.venv/Scripts/python.exe ]; then echo back_end/.venv/Scripts/python.exe; else echo python; fi)
 
-.PHONY: help format format-backend format-frontend run run-backend run-frontend install install-backend install-frontend fix-imports pre-commit
+TAILWIND_VERSION := v4.3.5
+TAILWIND_DIR := .tools/tailwindcss/$(TAILWIND_VERSION)
+ifeq ($(OS),Windows_NT)
+TAILWIND_ASSET := tailwindcss-windows-x64.exe
+else
+TAILWIND_OS := $(if $(filter Darwin,$(shell uname -s)),macos,linux)
+TAILWIND_ARCH := $(if $(filter arm64 aarch64,$(shell uname -m)),arm64,x64)
+TAILWIND_ASSET := tailwindcss-$(TAILWIND_OS)-$(TAILWIND_ARCH)
+endif
+TAILWIND_BIN := $(TAILWIND_DIR)/$(TAILWIND_ASSET)
+WEB_DIR := back_end/src/app/web
+
+.PHONY: help css format format-backend format-frontend run run-backend run-frontend install install-backend install-frontend fix-imports pre-commit
 
 help:
+	@echo "make css               - rebuild the web front end stylesheet with the pinned Tailwind standalone CLI"
 	@echo "make format            - format backend and frontend"
 	@echo "make format-backend    - format backend with ruff"
 	@echo "make format-frontend   - format frontend with prettier"
@@ -27,6 +40,15 @@ help:
 	@echo "make run               - try to start backend and frontend (see run-backend/run-frontend)"
 	@echo "make run-backend       - start backend (tries common scripts/commands)"
 	@echo "make run-frontend      - start frontend (tries common scripts/commands)"
+
+css: $(TAILWIND_BIN)
+	"./$(TAILWIND_BIN)" --input $(WEB_DIR)/tailwind.css --output $(WEB_DIR)/static/app.css --minify
+
+$(TAILWIND_BIN):
+	@echo "Downloading Tailwind standalone CLI $(TAILWIND_VERSION)..."
+	mkdir -p $(TAILWIND_DIR)
+	curl -sSfL -o $@ https://github.com/tailwindlabs/tailwindcss/releases/download/$(TAILWIND_VERSION)/$(TAILWIND_ASSET)
+	chmod +x $@
 
 format: format-backend format-frontend
 

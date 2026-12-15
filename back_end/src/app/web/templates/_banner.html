@@ -1,0 +1,11 @@
+{# The viewer's notices, swapped into the page header; it stays until dismissed or replaced. #}
+<div id="notice-banner" hx-swap-oob="true">
+  <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-4">
+    <div class="ml-3">
+      {% for notice in view.notices %}
+        <p class="text-sm text-red-700">{{ notice }}</p>
+      {% endfor %}
+      <button type="button" class="mt-2 text-sm text-red-600 hover:text-red-800 underline" hx-on:click="document.getElementById('notice-banner').replaceChildren()">Dismiss</button>
+    </div>
+  </div>
+</div>
