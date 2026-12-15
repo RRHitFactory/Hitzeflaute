@@ -1,8 +1,8 @@
 # Project stuff
-back_end/src/game_cache/*.json
-back_end/src/game_cache/*.txt
-back_end/src/game_cache/*.html
-back_end/tests/bad_states/*.json
+src/game_cache/*.json
+src/game_cache/*.txt
+src/game_cache/*.html
+tests/bad_states/*.json
 run_vibe*
 
 # Byte-compiled / optimized / DLL files

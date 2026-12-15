@@ -92,7 +92,7 @@ show_error_codes = true
 namespace_packages = true
 
 [tool.ty.environment]
-python = "./back_end/.venv"
+python = "./.venv"
 
 [tool.importlinter]
 root_package = "src"

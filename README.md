@@ -13,11 +13,9 @@ A game based on electricity market coupling
 
 1. Clone the repository:
    git clone <repo-url>
-2. Backend (Python)
-   - Create a virtualenv in the back_end folder
-3. Install requirements
-   - run make install
-4. Run
+2. Install requirements
+   - run make install, which creates `.venv` at the repo root with uv
+3. Run
    - run make run, then open http://127.0.0.1:8000
 
 ## Front end
@@ -26,12 +24,11 @@ A game based on electricity market coupling
 - Updates reach browsers as server-sent `changed` events, and each browser then re-fetches its own view.
 - `app.js` only decides what is visible (hover panels, view mode, popovers, migration arrows, the connection dot) and
   keeps what the player was looking at, scrolling or typing across each re-render. It holds no game state and no rules.
-- The web front end lives in `back_end/src/app/web/`: templates in `templates/`, and in `static/` the vendored htmx
+- The web front end lives in `src/app/web/`: templates in `templates/`, and in `static/` the vendored htmx
   2.0.11 and its SSE extension 2.2.4, `app.js`, `props.css` and the compiled `app.css`.
 - `app.css` is committed. After changing Tailwind classes in a template or in `app.js`, run `make css`; it downloads the
   pinned Tailwind standalone CLI on first use. Running the game needs no CSS tooling.
-- There is no npm and no client framework. The npm dependency tree needed constant security upgrades, and a client
-  framework duplicated the Python game model in TypeScript. Adding either back reopens this decision.
+- There is no  no client framework
 
 ## Pre-commit Hook
 

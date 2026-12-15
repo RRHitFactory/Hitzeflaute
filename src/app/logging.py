@@ -2,9 +2,9 @@ import logging
 from pathlib import Path
 from typing import Literal
 
-from src.directories import backend_root_dir
+from src.directories import root_dir
 
-default_log_file_path = backend_root_dir / "server.log"
+default_log_file_path = root_dir / "server.log"
 
 
 def setup_logger(logger: logging.Logger, kind: Literal["console", "file"], log_file_path: Path = default_log_file_path, level: int = logging.DEBUG) -> None:

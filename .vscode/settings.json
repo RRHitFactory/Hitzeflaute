@@ -2,7 +2,7 @@
     "python.testing.unittestArgs": [
         "-v",
         "-s",
-        "./back_end/tests",
+        "./tests",
         "-p",
         "test*.py"
     ],
@@ -31,7 +31,7 @@
     "autoDocstring.generateDocstringOnEnter": true,
     "autoDocstring.docstringFormat": "google",
     "terminal.integrated.env.windows": {
-        "PYTHONPATH": "${workspaceFolder};${workspaceFolder}\\back_end"
+        "PYTHONPATH": "${workspaceFolder}"
     },
     "workbench.tree.indent": 20,
     "editor.semanticTokenColorCustomizations": {
