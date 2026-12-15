@@ -9,14 +9,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.types import Message
 
-from src.app.game_manager import FrontEndMessageHandler, GameManager
+from src.app.game_manager import GameManager
 from src.app.game_repo.file_game_repo import FileGameStateRepo
 from src.app.lobby_manager import LobbyManager
 from src.app.web.broadcaster import Broadcaster
 from src.app.web.routes import get_web_router, player_cookie_name
 from src.engine.engine import Engine
-from src.ids import GameId, PlayerId
-from src.models.message import GameUpdate, PlayerNotInTurn
+from src.models.message import GameUpdate
 from tests.test_app.test_web.test_pages import SilentFrontEnd
 
 TIMEOUT_SECONDS = 5.0
@@ -148,33 +147,14 @@ class TestSseRoutes(IsolatedAsyncioTestCase):
                 self.assertEqual(client.get(path).status_code, 404)
 
 
-class TestFanOutFrontEnd(IsolatedAsyncioTestCase):
-    async def test_every_handler_receives_updates_and_player_messages(self) -> None:
-        from src.app.server import FanOutFrontEnd
+class TestServerFrontEnd(IsolatedAsyncioTestCase):
+    def test_server_hands_the_game_manager_the_broadcaster(self) -> None:
+        from src.app.server import game_manager, web_broadcaster
 
-        game_id = GameId(1)
-        player_id = PlayerId(1)
-        broadcasters = [Broadcaster(), Broadcaster()]
-        handlers: list[FrontEndMessageHandler] = [*broadcasters]
-        fan_out = FanOutFrontEnd(handlers=handlers)
-        self.assertIsInstance(fan_out, FrontEndMessageHandler)
-        queues = [broadcaster.connect_game(game_id=game_id, viewer_id=player_id) for broadcaster in broadcasters]
+        self.assertIs(game_manager.front_end, web_broadcaster)
 
-        cache_dir = tempfile.TemporaryDirectory()
-        self.addCleanup(cache_dir.cleanup)
-        game_repo = FileGameStateRepo(cache_dir=Path(cache_dir.name))
-        GameManager.new_game(game_repo=game_repo, player_names=["Alice", "Bob"], turn_type="online", game_id=game_id)
-        await fan_out.broadcast_to_players(game_id=game_id, message=GameUpdate(game_id=game_id, game_state=game_repo.read(game_id)))
-        await fan_out.handle_player_messages(msgs=[PlayerNotInTurn(game_id=game_id, player_id=player_id, message="Not your turn")])
+    def test_server_serves_no_json_or_websocket_routes(self) -> None:
+        from src.app.server import app
 
-        for broadcaster, queue in zip(broadcasters, queues, strict=True):
-            self.assertEqual(queue.get_nowait().event, "changed")
-            self.assertEqual(broadcaster.pop_notices(game_id=game_id, player_id=player_id), ["Not your turn"])
-
-    def test_server_hands_the_game_manager_both_front_ends_broadcaster_first(self) -> None:
-        # The broadcaster never suspends, so it runs before the websocket manager while the game manager holds its lock.
-        from src.app.server import FanOutFrontEnd, game_manager, game_ws_manager, web_broadcaster
-
-        front_end = game_manager.front_end
-        assert isinstance(front_end, FanOutFrontEnd)
-        self.assertEqual(front_end.handlers, [web_broadcaster, game_ws_manager])
+        paths = [getattr(route, "path", "") for route in app.routes]
+        self.assertEqual([path for path in paths if path.startswith(("/api", "/ws"))], [])

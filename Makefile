@@ -25,21 +25,18 @@ endif
 TAILWIND_BIN := $(TAILWIND_DIR)/$(TAILWIND_ASSET)
 WEB_DIR := back_end/src/app/web
 
-.PHONY: help css format format-backend format-frontend run run-backend run-frontend install install-backend install-frontend fix-imports pre-commit
+.PHONY: help css format format-backend run run-backend install install-backend fix-imports pre-commit
 
 help:
 	@echo "make css               - rebuild the web front end stylesheet with the pinned Tailwind standalone CLI"
-	@echo "make format            - format backend and frontend"
+	@echo "make format            - format the backend"
 	@echo "make format-backend    - format backend with ruff"
-	@echo "make format-frontend   - format frontend with prettier"
 	@echo "make fix-imports       - fix imports in back_end/src (replace 'from backend.src' with 'from src')"
-	@echo "make install           - install backend and frontend dependencies"
+	@echo "make install           - install backend dependencies"
 	@echo "make install-backend   - install backend dependencies (creates back_end/.venv, prefers uv sync)"
-	@echo "make install-frontend  - install frontend dependencies (npm/yarn/pnpm)"
 	@echo "make pre-commit        - run fix-imports and format (good for pre-commit hook)"
-	@echo "make run               - try to start backend and frontend (see run-backend/run-frontend)"
+	@echo "make run               - start the server, which serves the game at http://127.0.0.1:8000"
 	@echo "make run-backend       - start backend (tries common scripts/commands)"
-	@echo "make run-frontend      - start frontend (tries common scripts/commands)"
 
 css: $(TAILWIND_BIN)
 	"./$(TAILWIND_BIN)" --input $(WEB_DIR)/tailwind.css --output $(WEB_DIR)/static/app.css --minify
@@ -50,15 +47,11 @@ $(TAILWIND_BIN):
 	curl -sSfL -o $@ https://github.com/tailwindlabs/tailwindcss/releases/download/$(TAILWIND_VERSION)/$(TAILWIND_ASSET)
 	chmod +x $@
 
-format: format-backend format-frontend
+format: format-backend
 
 format-backend:
 	@echo "Formatting backend with ruff..."
 	$(VENV_PY) -m ruff check back_end/src --output-format=full --fix
-
-format-frontend:
-	@echo "Formatting frontend with prettier..."
-	cd front_end && npx prettier --write "**/*.{ts,tsx,js,jsx}"
 
 pre-commit:
 	@echo "Running pre-commit tasks..."
@@ -87,9 +80,7 @@ fix-imports:
 	fi
 
 # Run targets
-run:
-	@echo "Starting backend and frontend in parallel..."
-	bash -c '"$(MAKE)" run-backend & "$(MAKE)" run-frontend'
+run: run-backend
 
 run-backend:
 	@echo "Starting backend..."
@@ -102,38 +93,7 @@ run-backend:
 		echo "Virtual environment not found. Run 'make install-backend' first."; \
 	fi
 
-run-frontend-q:
-	@echo "Starting frontend quickly.."
-	@cd front_end && \
-	( \
-		npm run dev & \
-		if [[ "$$OSTYPE" == "msys"* ]] || [[ "$$OSTYPE" == "cygwin"* ]]; then \
-			cmd /c start "" "http://localhost:3000"; \
-		elif [[ "$$OSTYPE" == "darwin"* ]]; then \
-			open "http://localhost:3000"; \
-		else \
-			xdg-open "http://localhost:3000"; \
-		fi; \
-		wait \
-	)
-
-
-run-frontend:
-	@echo "Starting frontend..."
-	@cd front_end && \
-	( \
-		npm run build && npm run dev & \
-		if [[ "$$OSTYPE" == "msys"* ]] || [[ "$$OSTYPE" == "cygwin"* ]]; then \
-			cmd /c start "" "http://localhost:3000"; \
-		elif [[ "$$OSTYPE" == "darwin"* ]]; then \
-			open "http://localhost:3000"; \
-		else \
-			xdg-open "http://localhost:3000"; \
-		fi; \
-		wait \
-	)
-
-install: install-backend install-frontend
+install: install-backend
 
 install-backend:
 	@echo "Installing backend dependencies (installing uv and running uv sync)..."
@@ -141,16 +101,3 @@ install-backend:
 	if [ -f ".venv/bin/python" ]; then PY=".venv/bin/python"; elif [ -f ".venv/Scripts/python.exe" ]; then PY=".venv/Scripts/python.exe"; else python -m venv .venv && PY=".venv/bin/python"; fi; \
 	$${PY} -m pip install uv || echo "pip install uv failed"; \
 	$${PY} -m uv sync || echo "uv sync failed"
-
-install-frontend:
-	@echo "Installing frontend dependencies..."
-	@cd front_end && \
-	if command -v npm >/dev/null 2>&1; then \
-	  npm install || echo "npm install failed"; \
-	elif command -v yarn >/dev/null 2>&1; then \
-	  yarn install || echo "yarn install failed"; \
-	elif command -v pnpm >/dev/null 2>&1; then \
-	  pnpm install || echo "pnpm install failed"; \
-	else \
-	  echo "No package manager found (npm/yarn/pnpm). Install one and run install again."; \
-	fi

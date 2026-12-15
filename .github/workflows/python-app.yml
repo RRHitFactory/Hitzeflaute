@@ -1,5 +1,4 @@
-# This workflow will install Python dependencies, run tests and lint with a single version of Python,
-# and check TypeScript compilation in the frontend
+# This workflow will install Python dependencies, run tests and lint with a single version of Python
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
 name: CI Tests
 
@@ -49,28 +48,3 @@ jobs:
     - name: Test with pytest
       run: uv run pytest tests
       working-directory: ./back_end
-
-  frontend:
-    runs-on: ubuntu-latest
-
-    steps:
-    - uses: actions/checkout@v4
-
-    - name: Set up Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20'
-        cache: 'npm'
-        cache-dependency-path: './front_end/package-lock.json'
-
-    - name: Install dependencies
-      run: npm ci
-      working-directory: ./front_end
-
-    - name: Check TypeScript compilation
-      run: npm run build
-      working-directory: ./front_end
-
-    - name: Lint TypeScript
-      run: npm run lint
-      working-directory: ./front_end

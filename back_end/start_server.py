@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Startup script for PowerFlowGame Server
-Run this to start the FastAPI server that serves the React frontend and handles WebSocket communication.
+Run this to start the FastAPI server that serves the game pages and their live updates.
 """
 
 import sys
@@ -15,9 +15,7 @@ if __name__ == "__main__":
     from src.app.server import run_server
 
     print("Starting PowerFlowGame Server...")
-    print("Frontend will be served at: http://127.0.0.1:8000")
-    print("API endpoints available at: http://127.0.0.1:8000/docs")
-    print("WebSocket endpoint: ws://127.0.0.1:8000/ws/{game_id}/{player_id}")
+    print("Game served at: http://127.0.0.1:8000")
     print("\nPress Ctrl+C to stop the server")
 
     run_server(host="0.0.0.0", port=8000, reload=True)
