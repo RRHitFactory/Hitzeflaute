@@ -6,20 +6,29 @@ A game based on electricity market coupling
 
 ## Prerequisites
 - Python 3.12
-- Node.js (16+) and npm
-- GNU Make (optional but recommended) — on macOS: `brew install make`, on Ubuntu: `sudo apt install make`, on Windows: use MSYS2/Chocolatey/Windows Subsystem for Linux or use the provided .bat/.ps1 wrappers.
+- GNU Make (optional but recommended) — on macOS: `brew install make`, on Ubuntu: `sudo apt install make`, on Windows: use MSYS2/Chocolatey/Windows Subsystem for Linux.
 - bash terminal (If you are on windows you should make sure you use Git Bash instead of PowerShell)
 
 ## Getting started
 
 1. Clone the repository:
    git clone <repo-url>
-2. Backend (Python)
-   - Create a virtualenv in the back_end folder
-3. Install requirements
-   - run make install
-4. Run
-   - run make run
+2. Install requirements
+   - run make install, which creates `.venv` at the repo root with uv
+3. Run
+   - run make run, then open http://127.0.0.1:8000
+
+## Front end
+
+- Pages are rendered on the server from Jinja templates, and htmx swaps fragments of them in place.
+- Updates reach browsers as server-sent `changed` events, and each browser then re-fetches its own view.
+- `app.js` only decides what is visible (hover panels, view mode, popovers, migration arrows, the connection dot) and
+  keeps what the player was looking at, scrolling or typing across each re-render. It holds no game state and no rules.
+- The web front end lives in `src/app/web/`: templates in `templates/`, and in `static/` the vendored htmx
+  2.0.11 and its SSE extension 2.2.4, `app.js`, `props.css` and the compiled `app.css`.
+- `app.css` is committed. After changing Tailwind classes in a template or in `app.js`, run `make css`; it downloads the
+  pinned Tailwind standalone CLI on first use. Running the game needs no CSS tooling.
+- There is no  no client framework
 
 ## Pre-commit Hook
 

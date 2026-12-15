@@ -1,0 +1,286 @@
+{% macro prop_solar(colour, x, y, scale) -%}
+<g transform="translate({{ x - 30 * scale }}, {{ y - 40 * scale }}) scale({{ scale }})" class="solar-interactive">
+  <g class="prop-drawing" pointer-events="none">
+    <path d="M-6 38 L 54 38 L 48 44 L 0 44 Z" fill="{{ colour }}" />
+    <path d="M 0 40 L 48 40 L 44 43 L 4 43 Z" fill="#4b5563" opacity="0.1" />
+    <rect
+      x="23"
+      y="10"
+      width="4"
+      height="30"
+      fill="url(#metal-grad-solar)"
+      rx="1"
+    />
+    <path
+      d="M 12 40 L 23 10 Q 25 8 27 10 L 38 40"
+      fill="none"
+      stroke="#64748b"
+      stroke-width="1"
+    />
+    <rect x="12" y="10" width="30" height="2" fill="{{ colour }}" rx="0.5" />
+    <g transform="translate(6, 6)">
+      <g transform="translate(0, 0)">
+        <rect
+          x="0"
+          y="0"
+          width="10"
+          height="12"
+          fill="url(#panel-grad-solar)"
+          rx="0.5"
+          stroke="{{ colour }}"
+          stroke-width="0.75"
+        />
+        <rect
+          x="11"
+          y="0"
+          width="10"
+          height="12"
+          fill="url(#panel-grad-solar)"
+          rx="0.5"
+          stroke="{{ colour }}"
+          stroke-width="0.75"
+        />
+        <rect
+          x="22"
+          y="0"
+          width="10"
+          height="12"
+          fill="url(#panel-grad-solar)"
+          rx="0.5"
+          stroke="{{ colour }}"
+          stroke-width="0.75"
+        />
+        <rect
+          x="33"
+          y="0"
+          width="10"
+          height="12"
+          fill="url(#panel-grad-solar)"
+          rx="0.5"
+          stroke="{{ colour }}"
+          stroke-width="0.75"
+        />
+        <line
+          x1="5"
+          y1="0"
+          x2="5"
+          y2="12"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="0"
+          y1="6"
+          x2="10"
+          y2="6"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="16"
+          y1="0"
+          x2="16"
+          y2="12"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="11"
+          y1="6"
+          x2="21"
+          y2="6"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="27"
+          y1="0"
+          x2="27"
+          y2="12"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="22"
+          y1="6"
+          x2="32"
+          y2="6"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="38"
+          y1="0"
+          x2="38"
+          y2="12"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="33"
+          y1="6"
+          x2="43"
+          y2="6"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+      </g>
+      <g transform="translate(-1, 14)">
+        <rect
+          x="0"
+          y="0"
+          width="10"
+          height="12"
+          fill="url(#panel-grad-solar)"
+          rx="0.5"
+          stroke="{{ colour }}"
+          stroke-width="0.75"
+        />
+        <rect
+          x="11"
+          y="0"
+          width="10"
+          height="12"
+          fill="url(#panel-grad-solar)"
+          rx="0.5"
+          stroke="{{ colour }}"
+          stroke-width="0.75"
+        />
+        <rect
+          x="22"
+          y="0"
+          width="10"
+          height="12"
+          fill="url(#panel-grad-solar)"
+          rx="0.5"
+          stroke="{{ colour }}"
+          stroke-width="0.75"
+        />
+        <rect
+          x="33"
+          y="0"
+          width="10"
+          height="12"
+          fill="url(#panel-grad-solar)"
+          rx="0.5"
+          stroke="{{ colour }}"
+          stroke-width="0.75"
+        />
+        <line
+          x1="5"
+          y1="0"
+          x2="5"
+          y2="12"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="0"
+          y1="6"
+          x2="10"
+          y2="6"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="16"
+          y1="0"
+          x2="16"
+          y2="12"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="11"
+          y1="6"
+          x2="21"
+          y2="6"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="27"
+          y1="0"
+          x2="27"
+          y2="12"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="22"
+          y1="6"
+          x2="32"
+          y2="6"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="38"
+          y1="0"
+          x2="38"
+          y2="12"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+        <line
+          x1="33"
+          y1="6"
+          x2="43"
+          y2="6"
+          stroke="#ffffff"
+          stroke-width="0.4"
+          opacity="0.15"
+        />
+      </g>
+    </g>
+    <g transform="translate(0, 0)">
+      <path
+        d="M-4 -2 L0 -8 L4 -2 L0 0 Z"
+        fill="url(#glint-pulse-solar)"
+        class="traveling-glint"
+        style="animation-delay: 0.s"
+      />
+      <path
+        d="M10 2 L-14 -2 L18 2 L14 6 Z"
+        fill="url(#glint-pulse-solar)"
+        class="traveling-glint"
+        style="animation-delay: 0.3s"
+      />
+    </g>
+    <rect
+      x="42"
+      y="32"
+      width="12"
+      height="10"
+      rx="1"
+      fill="#334155"
+      stroke="#1e293b"
+      stroke-width="0.5"
+    />
+    <rect x="42" y="36" width="12" height="3" fill="{{ colour }}" />
+    <rect x="42" y="36" width="12" height="1" fill="#ffffff" opacity="0.4" />
+    <rect x="44" y="31" width="2" height="2" fill="#94a3b8" />
+    <rect x="50" y="31" width="2" height="2" fill="#94a3b8" />
+    <g transform="translate(52, 30)">
+      <circle cx="0" cy="0" r="1.5" fill="#fcd34d" />
+      <circle cx="0" cy="0" r="1" fill="#fffbeb" opacity="0.8" />
+    </g>
+  </g>
+  <rect class="prop-hit" x="-6" y="6" width="60" height="38" fill="transparent" />
+</g>
+{%- endmacro %}

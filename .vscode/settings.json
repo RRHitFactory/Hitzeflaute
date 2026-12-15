@@ -1,11 +1,5 @@
 {
-    "python.testing.unittestArgs": [
-        "-v",
-        "-s",
-        "./back_end/tests",
-        "-p",
-        "test*.py"
-    ],
+    "python.testing.pytestArgs": ["tests"],
     "python.testing.pytestEnabled": true,
     "python.testing.unittestEnabled": false,
     "python.terminal.activateEnvironment": true,
@@ -24,38 +18,6 @@
             "source.organizeImports.ruff": "always",
         },
     },
-    "[typescript]": {
-        "editor.defaultFormatter": "charliermarsh.ruff",
-        "editor.formatOnSave": true,
-        "editor.codeActionsOnSave": {
-            "source.organizeImports": "always",
-            "source.fixAll.eslint": "always"
-        }
-    },
-    "[typescriptreact]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode",
-        "editor.formatOnSave": true,
-        "editor.codeActionsOnSave": {
-            "source.organizeImports": "always",
-            "source.fixAll.eslint": "always"
-        }
-    },
-    "[javascript]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode",
-        "editor.formatOnSave": true,
-        "editor.codeActionsOnSave": {
-            "source.organizeImports": "always",
-            "source.fixAll.eslint": "always"
-        }
-    },
-    "[javascriptreact]": {
-        "editor.defaultFormatter": "esbenp.prettier-vscode",
-        "editor.formatOnSave": true,
-        "editor.codeActionsOnSave": {
-            "source.organizeImports": "always",
-            "source.fixAll.eslint": "always"
-        }
-    },
     "[json]": {
         "editor.defaultFormatter": "vscode.json-language-features",
         "editor.formatOnSave": true
@@ -63,7 +25,7 @@
     "autoDocstring.generateDocstringOnEnter": true,
     "autoDocstring.docstringFormat": "google",
     "terminal.integrated.env.windows": {
-        "PYTHONPATH": "${workspaceFolder};${workspaceFolder}\\back_end"
+        "PYTHONPATH": "${workspaceFolder}"
     },
     "workbench.tree.indent": 20,
     "editor.semanticTokenColorCustomizations": {
@@ -71,9 +33,5 @@
             "selfParameter": "#e181ff",
             "clsParameter": "#e181ff",
         }
-    },
-    "editor.codeActionsOnSave": {
-        "source.fixAll.ts": "always"
-    },
-    "eslint.validate": ["typescript", "typescriptreact"]
+    }
 }

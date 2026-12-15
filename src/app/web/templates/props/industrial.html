@@ -1,0 +1,200 @@
+{% macro prop_industrial(colour, x, y, scale) -%}
+<g transform="translate({{ x - 30 * scale }}, {{ y - 40 * scale }}) scale({{ scale }})" class="industrial-interactive">
+  <g class="prop-drawing" pointer-events="none">
+    <g filter="url(#shadow-2d-industrial)">
+      <rect
+        x="36"
+        y="8"
+        width="8"
+        height="30"
+        fill="url(#stack-grad-2d)"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <ellipse cx="40" cy="8" rx="4" ry="1.5" fill="#334155" />
+      <g transform="translate(40, 6)">
+        <circle
+          cx="0"
+          cy="0"
+          r="5"
+          fill="url(#factory-smoke-2d)"
+          class="factory-smoke"
+          style="animation-delay: 0s"
+        />
+        <circle
+          cx="-2"
+          cy="-3"
+          r="6"
+          fill="url(#factory-smoke-2d)"
+          class="factory-smoke"
+          style="animation-delay: 1.6s"
+        />
+        <circle
+          cx="2"
+          cy="-1"
+          r="4"
+          fill="url(#factory-smoke-2d)"
+          class="factory-smoke"
+          style="animation-delay: 3.2s"
+        />
+      </g>
+      <path
+        d="M 6 26 L 6 12 L 16 22 L 16 12 L 26 22 L 26 12 L 36 22 L 36 26 Z"
+        fill="url(#factory-roof-2d)"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <line
+        x1="7"
+        y1="13"
+        x2="7"
+        y2="21"
+        stroke="#38bdf8"
+        stroke-width="1"
+        opacity="0.6"
+      />
+      <line
+        x1="17"
+        y1="13"
+        x2="17"
+        y2="21"
+        stroke="#38bdf8"
+        stroke-width="1"
+        opacity="0.6"
+      />
+      <line
+        x1="27"
+        y1="13"
+        x2="27"
+        y2="21"
+        stroke="#38bdf8"
+        stroke-width="1"
+        opacity="0.6"
+      />
+      <rect
+        x="4"
+        y="24"
+        width="42"
+        height="22"
+        fill="url(#factory-front-2d)"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <rect
+        x="4"
+        y="24"
+        width="42"
+        height="2"
+        fill="#e2e8f0"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <path
+        d="M-4 46 L 56 46 L 50 52 L 2 52 Z"
+        fill="{{ colour }}"
+        opacity="0.9"
+      />
+      <path
+        d="M-4 46 L 56 46 L 56 47 L -4 47 Z"
+        fill="#ffffff"
+        opacity="0.2"
+      />
+      <rect x="4" y="28" width="42" height="3" fill="{{ colour }}" />
+      <rect x="4" y="28" width="42" height="1" fill="#ffffff" opacity="0.4" />
+      <rect
+        x="8"
+        y="34"
+        width="12"
+        height="12"
+        fill="#475569"
+        stroke="#334155"
+        stroke-width="0.5"
+      />
+      <line
+        x1="8"
+        y1="36"
+        x2="20"
+        y2="36"
+        stroke="#1e293b"
+        stroke-width="0.5"
+      />
+      <line
+        x1="8"
+        y1="38"
+        x2="20"
+        y2="38"
+        stroke="#1e293b"
+        stroke-width="0.5"
+      />
+      <line
+        x1="8"
+        y1="40"
+        x2="20"
+        y2="40"
+        stroke="#1e293b"
+        stroke-width="0.5"
+      />
+      <line
+        x1="8"
+        y1="42"
+        x2="20"
+        y2="42"
+        stroke="#1e293b"
+        stroke-width="0.5"
+      />
+      <line
+        x1="8"
+        y1="44"
+        x2="20"
+        y2="44"
+        stroke="#1e293b"
+        stroke-width="0.5"
+      />
+      <circle
+        cx="14"
+        cy="32"
+        r="1.5"
+        fill="#eab308"
+        class="activity-light"
+      />
+      <rect
+        x="24"
+        y="36"
+        width="8"
+        height="6"
+        fill="#0f172a"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <rect x="24" y="36" width="8" height="6" fill="#38bdf8" opacity="0.3" />
+      <line
+        x1="28"
+        y1="36"
+        x2="28"
+        y2="42"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <rect
+        x="34"
+        y="36"
+        width="8"
+        height="6"
+        fill="#0f172a"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+      <rect x="34" y="36" width="8" height="6" fill="#38bdf8" opacity="0.3" />
+      <line
+        x1="38"
+        y1="36"
+        x2="38"
+        y2="42"
+        stroke="#475569"
+        stroke-width="0.5"
+      />
+    </g>
+  </g>
+  <rect class="prop-hit" x="-4" y="6" width="60" height="46" fill="transparent" />
+</g>
+{%- endmacro %}

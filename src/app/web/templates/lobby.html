@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Power Flow Game · Lobby {{ lobby.game_id }}{% endblock %}
+{% block body_class %}min-h-screen bg-gray-300{% endblock %}
+{% block content %}
+<header class="bg-gray-300 shadow-sm border-b">
+  <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center py-4">
+      <h1 class="text-2xl font-bold text-black">Power Flow Game - Lobby</h1>
+      <a href="/" class="text-blue-600 hover:text-blue-800">Home</a>
+    </div>
+  </div>
+</header>
+<main class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="bg-gray-300 rounded-lg shadow-lg p-8 max-w-2xl w-full mx-auto">
+    <h2 class="text-2xl font-bold text-black mb-6 text-center">GameId: {{ lobby.game_id }}</h2>
+    {% if error %}
+    <div class="bg-red-50 text-red-700 p-3 rounded-md mb-4 text-center" role="alert">{{ error }}</div>
+    {% endif %}
+    {% if viewer_id is none %}
+    <form method="post" action="/lobby/{{ lobby.game_id }}/join" class="mb-6">
+      <label for="player-name" class="block text-sm font-medium text-black mb-2">Your Player Name</label>
+      <input id="player-name" type="text" name="player_name" required class="w-full p-2 mb-2 border border-gray-400 rounded-md text-black">
+      <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700">Join Lobby</button>
+    </form>
+    {% else %}
+    <div class="mb-6">
+      <label class="block text-sm font-medium text-black mb-2">Your Player Name</label>
+      <code class="bg-gray-400 px-4 py-2 rounded-md text-lg text-black block text-center">{{ lobby.players[viewer_id].name }}</code>
+      {% if viewer_id == host_id %}
+      <p class="text-sm text-gray-700 text-center mt-2">You are the host</p>
+      {% endif %}
+    </div>
+    <div hx-ext="sse" sse-connect="/sse/lobby/{{ lobby.game_id }}">
+      <div id="lobby-players" hx-get="/lobby/{{ lobby.game_id }}/players" hx-trigger="sse:changed, sse:started" hx-swap="innerHTML">
+        {% include "_lobby_players.html" %}
+      </div>
+    </div>
+    <div class="mb-6">
+      <label for="share-link" class="block text-sm font-medium text-black mb-2">Share this link with others to join:</label>
+      <input id="share-link" type="text" value="{{ share_link }}" readonly class="w-full px-3 py-2 border border-gray-400 rounded-md bg-gray-400 text-sm text-black">
+    </div>
+    <div class="text-sm text-black text-center">
+      <p>Players who open this link will join your lobby.</p>
+      {% if viewer_id == host_id %}
+      <p class="mt-2">You are the host. Start the game when you have at least 2 players.</p>
+      {% else %}
+      <p class="mt-2">Waiting for the host to start the game.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

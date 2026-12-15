@@ -1,0 +1,329 @@
+/* Hover styling and animations of the asset drawings. The rules key off each drawing's root group,
+   which only its static transparent hit shape hovers, so a moving part never starts or ends a hover. */
+
+/* wind */
+.wind-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Hover State: Brighten and speed up activity */
+.wind-interactive:hover {
+  filter: drop-shadow(0px 6px 8px rgba(0, 0, 0, 0.4)) brightness(1.1);
+}
+.wind-interactive:hover .rotor-spin {
+  animation: fast-spin 1s linear infinite;
+}
+.wind-interactive:hover .aviation-light {
+  animation: light-pulse 0.8s infinite alternate;
+}
+
+/* Rotor Animation */
+@keyframes normal-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes fast-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.rotor-spin {
+  animation: normal-spin 6s linear infinite;
+  /* Center of the hub */
+  transform-origin: 27px 10px;
+}
+
+/* Aviation Warning Light */
+@keyframes light-pulse {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; filter: drop-shadow(0 0 2px red); }
+}
+.aviation-light {
+  animation: light-pulse 2s infinite alternate;
+}
+
+/* solar */
+.solar-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Hover State: Brighten and speed up activity */
+.solar-interactive:hover {
+  filter: drop-shadow(0px 6px 8px rgba(0, 0, 0, 0.4)) brightness(1.1);
+}
+.solar-interactive:hover .traveling-glint {
+  animation-duration: 0.7s;
+}
+
+/* traveling sequentially across tiered rows */
+@keyframes glint-across-rows {
+  0% { transform: translate(-3px, -15px) scale(0.2); opacity: 0; }
+  10% { opacity: 0.9; }
+  40% { transform: translate(0px, 0px) scale(1); opacity: 1; }
+  70% { opacity: 0.3; }
+  100% { transform: translate(10px, -10px) scale(0.2); opacity: 0; }
+}
+.traveling-glint {
+  animation: glint-across-rows 5.2s infinite linear;
+  transform-origin: center;
+}
+
+/* nuclear */
+.nuclear-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 4px 5px rgba(0, 0, 0, 0.3));
+}
+
+/* Hover State */
+.nuclear-interactive:hover {
+  filter: drop-shadow(0px 6px 10px rgba(0, 0, 0, 0.4)) brightness(1.1);
+}
+.nuclear-interactive:hover .clean-plume {
+  animation-duration: 1.5s;
+}
+
+/* Plumes of clean water vapor */
+@keyframes vapor-rise {
+  0% { transform: translate(38px, 0px); opacity: 0; }
+  20% { opacity: 0.3; }
+  30% { opacity: 1; }
+  100% { transform: translate(50px, -50px); opacity: 0; }
+}
+.clean-plume {
+  animation: vapor-rise 5s infinite linear;
+  transform-origin: center;
+}
+
+/* lignite */
+.lignite-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.lignite-interactive:hover {
+  filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.5)) brightness(1.1);
+}
+.lignite-interactive:hover .sluggish-smoke {
+  animation-duration: 2s;
+}
+
+@keyframes thick-drift {
+  0% { transform: translate(26px, 5px); opacity: 0; }
+  17% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(20px, -50px); opacity: 0; }
+}
+.sluggish-smoke {
+  animation: thick-drift 4s infinite linear;
+  transform-origin: center;
+}
+
+/* gas turbine */
+.gas-turbine-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.gas-turbine-interactive:hover {
+  filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.5)) brightness(1.1);
+}
+.gas-turbine-interactive:hover .heat-wave {
+  animation-duration: 0.4s;
+}
+.gas-turbine-interactive:hover .combustion-pulse {
+  animation-duration: 0.3s;
+}
+
+@keyframes fast-shimmer {
+  0% { transform: translate(35px, 10px); opacity: 0; }
+  30% { opacity: 0.0; }
+  40% { opacity: 1; }
+  100% { transform: translate(35px, -40px); opacity: 0; }
+}
+.smoke {
+  animation: fast-shimmer 1.5s infinite linear;
+  transform-origin: bottom center;
+}
+
+@keyframes fast-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; filter: drop-shadow(0 0 2px #f59e0b); }
+}
+.combustion-pulse {
+  animation: fast-pulse 1s infinite ease-in-out;
+  transform-origin: center;
+  transition: transform 0.3s ease;
+}
+
+/* coal */
+.coal-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 4px 5px rgba(0, 0, 0, 0.4));
+}
+
+/* Hover State */
+.coal-interactive:hover {
+  filter: drop-shadow(0px 6px 10px rgba(0, 0, 0, 0.5)) brightness(1.1);
+}
+.coal-interactive:hover .toxic-smoke {
+  animation-duration: 1.5s;
+}
+.coal-interactive:hover .furnace-fire {
+  animation-duration: 0.4s;
+}
+.coal-interactive:hover .warning-light {
+  animation: light-flash 1s infinite alternate;
+}
+
+/* Thick Smoke Animation */
+@keyframes heavy-billow {
+  0% { transform: translateX(43px) opacity: 0; }
+  25% { opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translate(20px, -40px); opacity: 0; }
+}
+.toxic-smoke {
+  animation: heavy-billow 3s infinite linear;
+  transform-origin: center;
+}
+
+/* Furnace Flicker */
+@keyframes fire-flicker {
+  0%, 100% { transform: scale(0.9); opacity: 0.8; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.furnace-fire {
+  animation: fire-flicker 0.8s infinite ease-in-out;
+  transform-origin: center;
+}
+
+/* Aviation Warning Light */
+@keyframes light-flash {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; filter: drop-shadow(0 0 2px red); }
+}
+
+/* ccgt */
+.ccgt-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Hover State: Brighten and speed up activity */
+.ccgt-interactive:hover {
+  filter: drop-shadow(0px 6px 8px rgba(0, 0, 0, 0.4)) brightness(1.1);
+}
+.ccgt-interactive:hover .steam-puff {
+  animation-duration: 1.2s;
+}
+.ccgt-interactive:hover .spark-pulse {
+  animation-duration: 0.5s;
+}
+
+/* Steam Animation */
+@keyframes rise-and-fade {
+  0% { transform: translateX(43px); opacity: 0; }
+  20% { transform: translateX(43px); opacity: 0.7; }
+  100% { transform: translate(30px, -50px); opacity: 0; }
+}
+.steam-puff {
+  animation: rise-and-fade 3.5s infinite ease-out;
+  transform-origin: center;
+}
+
+/* freezer */
+.freezer-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Hover State: bright and speeds up drips */
+.freezer-interactive:hover {
+  filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.5)) brightness(1.1);
+}
+.freezer-interactive:hover .drip {
+  animation: melt-drip 0.8s ease-out infinite;
+}
+
+/* Melting drips, faster on hover */
+@keyframes melt-drip {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(15px); opacity: 0; }
+}
+
+/* industrial */
+.industrial-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.industrial-interactive:hover {
+  filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.5)) brightness(1.1);
+}
+.industrial-interactive:hover .factory-smoke {
+  animation-duration: 2.5s;
+}
+.industrial-interactive:hover .activity-light {
+  animation: fast-blink 0.5s infinite alternate;
+}
+
+@keyframes smoke-rise {
+  0% { transform: translate(5px, -10px); opacity: 0; }
+  15% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(0px, -10px); opacity: 0; }
+}
+.factory-smoke {
+  animation: smoke-rise 5s infinite linear;
+  transform-origin: center;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; filter: drop-shadow(0 0 3px #eab308); }
+}
+@keyframes fast-blink {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; filter: drop-shadow(0 0 4px #eab308); }
+}
+.activity-light {
+  animation: blink 2s infinite alternate;
+}
+
+/* residential */
+.residential-interactive {
+  cursor: pointer;
+  transition: filter 0.3s ease;
+  filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Hover State */
+.residential-interactive:hover {
+  filter: drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.5)) brightness(1.1);
+}
+.residential-interactive:hover .light-pulse {
+  animation-duration: 0.8s;
+  transform: scale(1.1);
+}
+
+@keyframes light-flicker {
+  0%, 100% { opacity: 0.4; fill: #facc15;}
+  50% { opacity: 1.0; fill: #facc15;}
+}
+
+.house-light {
+  animation: light-flicker 8s 0.2s steps(1, end) infinite;
+}
+.residential-building:hover .light-flicker {
+  animation: hover-flicker 0.2s steps(1, end) infinite;
+}

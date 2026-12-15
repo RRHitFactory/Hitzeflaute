@@ -1,0 +1,170 @@
+{% macro prop_nuclear(colour, x, y, scale) -%}
+<g transform="translate({{ x - 30 * scale }}, {{ y - 40 * scale }}) scale({{ scale }})" class="nuclear-interactive">
+  <g class="prop-drawing" pointer-events="none">
+    <path
+      d="M-4 44 L 56 44 L 50 50 L 2 50 Z"
+      fill="{{ colour }}"
+      opacity="0.9"
+    />
+    <path d="M-4 44 L 56 44 L 56 45 L -4 45 Z" fill="#ffffff" opacity="0.3" />
+    <g>
+      <circle
+        cx="0"
+        cy="0"
+        r="13"
+        fill="url(#pure-steam)"
+        class="clean-plume"
+        style="animation-delay: 0s"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        r="16"
+        fill="url(#pure-steam)"
+        class="clean-plume"
+        style="animation-delay: 0.4s"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        r="18"
+        fill="url(#pure-steam)"
+        class="clean-plume"
+        style="animation-delay: 1.2s"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        r="12"
+        fill="url(#pure-steam)"
+        class="clean-plume"
+        style="animation-delay: 1.7s"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        r="10"
+        fill="url(#pure-steam)"
+        class="clean-plume"
+        style="animation-delay: 2s"
+      />
+    </g>
+    <path
+      d="M 28 44 C 32 25 32 15 29 4 C 34 2.5 42 2.5 47 4 C 44 15 44 25 48 44 Z"
+      fill="url(#clean-tower-grad)"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+    />
+    <ellipse
+      cx="38"
+      cy="4"
+      rx="9"
+      ry="2"
+      fill="#475569"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+    />
+    <ellipse cx="38" cy="4" rx="7.5" ry="1.5" fill="#1e293b" />
+    <rect
+      x="18"
+      y="28"
+      width="16"
+      height="16"
+      fill="url(#reactor-hall-grad)"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+    />
+    <path
+      d="M 18 28 L 24 24 L 40 24 L 34 28 Z"
+      fill="#cbd5e1"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+    />
+    <line
+      x1="22"
+      y1="28"
+      x2="22"
+      y2="44"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+    />
+    <line
+      x1="26"
+      y1="28"
+      x2="26"
+      y2="44"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+    />
+    <line
+      x1="30"
+      y1="28"
+      x2="30"
+      y2="44"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+    />
+    <rect x="23" y="34" width="8" height="4" rx="1" fill="#0f172a" />
+    <path
+      d="M 4 20 C 4 6 24 6 24 20 L 24 44 L 4 44 Z"
+      fill="url(#dome-grad)"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+    />
+    <path
+      d="M 4 20 Q 14 24 24 20"
+      fill="none"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+      opacity="0.6"
+    />
+    <line
+      x1="14"
+      y1="9"
+      x2="14"
+      y2="44"
+      stroke="#94a3b8"
+      stroke-width="0.5"
+      opacity="0.5"
+    />
+    <path
+      d="M 4 34 Q 14 36 24 34 L 24 37 Q 14 39 4 37 Z"
+      fill="{{ colour }}"
+      opacity="0.9"
+    />
+    <path
+      d="M 4 34 Q 14 36 24 34 L 24 35 Q 14 37 4 35 Z"
+      fill="#ffffff"
+      opacity="0.4"
+    />
+    <g
+      transform="translate(14, 25) scale(0.25)"
+      fill="#334155"
+      stroke="#f8fafc"
+      stroke-width="1"
+    >
+      <circle
+        cx="0"
+        cy="0"
+        r="14"
+        fill="#f8fafc"
+        stroke="none"
+        opacity="0.7"
+      />
+      <circle
+        cx="0"
+        cy="0"
+        r="10"
+        fill="none"
+        stroke="#334155"
+        stroke-width="2"
+      />
+      <path d="M 0,0 L -8.66,-5 L -8.66,5 Z" transform="rotate(0)" />
+      <path d="M 0,0 L -8.66,-5 L -8.66,5 Z" transform="rotate(120)" />
+      <path d="M 0,0 L -8.66,-5 L -8.66,5 Z" transform="rotate(240)" />
+      <circle cx="0" cy="0" r="2" fill="#334155" stroke="none" />
+    </g>
+  </g>
+  <rect class="prop-hit" x="-4" y="2" width="60" height="48" fill="transparent" />
+</g>
+{%- endmacro %}

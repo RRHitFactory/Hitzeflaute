@@ -1,0 +1,55 @@
+@import "tailwindcss" source(none);
+
+@source "./templates";
+@source "./static/app.js";
+
+/* Phase pill colours, built from the phase at render time. */
+@source inline("bg-blue-200 bg-purple-200 bg-yellow-200 bg-green-200 bg-red-200 text-black border border-blue-400 border-purple-400 border-yellow-400 border-green-400 border-red-400");
+
+/* Setup page: show the section for the chosen action, and one name input per chosen player. */
+#setup-form:has(#action-create:checked) [data-setup-section="load"],
+#setup-form:has(#action-load:checked) [data-setup-section="create"],
+#setup-form:has(#player-count-2:checked) :is([data-player-slot="3"], [data-player-slot="4"], [data-player-slot="5"]),
+#setup-form:has(#player-count-3:checked) :is([data-player-slot="4"], [data-player-slot="5"]),
+#setup-form:has(#player-count-4:checked) [data-player-slot="5"] {
+  display: none;
+}
+
+/* Game controls: the ellipsis after "Waiting for player(s)" counts up from none to three dots. */
+.waiting-ellipsis::after {
+  content: "";
+  animation: waiting-ellipsis 2s infinite;
+}
+@keyframes waiting-ellipsis {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
+}
+
+/* Game view mode: the shell's class hides what belongs to the other mode. */
+#game-shell.view-normal .market-only,
+#game-shell.view-market .normal-only {
+  display: none;
+}
+
+/* Game controls: while the last bidder's End Turn clears the auction, the spinner stands in for the controls. */
+#controls .clearing-indicator,
+#controls.htmx-request [data-controls="your-turn"] {
+  display: none;
+}
+#controls.htmx-request .clearing-indicator {
+  display: flex;
+}
+
+/* Map buttons: a buy or activation button fades while its request is in flight, so a click shows at once. */
+[data-buy].htmx-request,
+[data-toggle].htmx-request {
+  opacity: 0.4;
+  cursor: progress;
+}
+
+/* SVG elements take no notice of the hidden attribute by default. */
+svg [hidden] {
+  display: none;
+}

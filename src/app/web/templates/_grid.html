@@ -1,0 +1,92 @@
+{# The map: lines, buses, assets and migration arrows, with the overlay holding the popovers and the hover info panel. #}
+{% from "props/prop.html" import prop %}
+{% from "props/fallback.html" import prop_fallback %}
+{% set grid = view.grid %}
+
+{% macro buy_button(button) -%}
+<g data-buy="{{ button.purchase_type }}-{{ button.purchase_id }}" class="normal-only {{ 'cursor-pointer' if button.enabled else 'cursor-not-allowed' }}" opacity="0.9"
+  {%- if button.enabled %} hx-post="/game/{{ view.game_id }}/buy" hx-vals='{{ {"purchase_type": button.purchase_type, "purchase_id": button.purchase_id} | tojson }}' hx-target="#game-view" hx-swap="innerHTML" hx-confirm="{{ button.confirm_text }}"{% endif %}>
+  <circle cx="{{ button.xy[0] | round(3) }}" cy="{{ button.xy[1] | round(3) }}" r="10" fill="{{ '#22c55e' if button.affordable else '#9ca3af' }}" stroke="white" stroke-width="2" />
+  <text x="{{ button.xy[0] | round(3) }}" y="{{ (button.xy[1] + 4) | round(3) }}" text-anchor="middle" font-size="10" fill="white" font-weight="bold" pointer-events="none">$</text>
+</g>
+{%- endmacro %}
+
+{% macro toggle_button(toggle) -%}
+<g data-toggle="{{ toggle.kind }}-{{ toggle.item_id }}" class="normal-only {{ 'cursor-pointer' if toggle.enabled else 'cursor-not-allowed' }}" opacity="0.9"
+  {%- if toggle.enabled %} hx-post="/game/{{ view.game_id }}/activation" hx-vals='{{ {"kind": toggle.kind, "id": toggle.item_id, "active": not toggle.active} | tojson }}' hx-target="#game-view" hx-swap="innerHTML"{% endif %}>
+  <circle cx="{{ toggle.xy[0] | round(3) }}" cy="{{ toggle.xy[1] | round(3) }}" r="10" fill="{{ '#22c55e' if toggle.active else '#9ca3af' }}" stroke="white" stroke-width="2" />
+  <text x="{{ toggle.xy[0] | round(3) }}" y="{{ (toggle.xy[1] + 4) | round(3) }}" text-anchor="middle" font-size="10" fill="white" font-weight="bold" pointer-events="none">{{ "✓" if toggle.active else "✗" }}</text>
+</g>
+{%- endmacro %}
+
+<div class="relative w-full h-[700px] bg-gray-50 rounded-lg border">
+  <div class="absolute top-2 left-2 z-20 flex flex-col gap-2 pointer-events-none">
+    {% include "_popovers.html" %}
+    <div id="info-panel" class="w-[250px] text-xs bg-white/90 border border-gray-200 rounded-lg shadow-xl p-3 space-y-2 pointer-events-none" hidden></div>
+  </div>
+  <div id="grid-scroll" class="w-full h-[700px] overflow-auto">
+    <div class="min-w-[1500px] min-h-[1200px] relative">
+      <svg width="1500" height="1200" viewBox="-50 -50 500 350" class="grid-container">
+        <defs>
+          <marker id="migration-arrowhead" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+            <polygon points="0 0, 6 2, 0 4" fill="#FFFF00" fill-opacity="0.5" />
+          </marker>
+        </defs>
+
+        {% for line in grid.lines %}
+        <g data-line="{{ line.line_id }}" data-info="{{ line.info.key }}"{% if line.popover %} data-popover="line-{{ line.line_id }}"{% endif %}{% if line.dimmed %} class="dimmed"{% endif %}>
+          {% if line.purchasable_glow %}
+          <path class="normal-only animate-pulse" d="{{ line.path.d }}" stroke="#ffd700" stroke-width="10" fill="none" opacity="0.6" pointer-events="none" />
+          {% endif %}
+          <path d="{{ line.path.d }}" stroke="transparent" stroke-width="12" fill="none" class="cursor-pointer" />
+          <path d="{{ line.path.d }}" stroke="{{ line.colour }}" stroke-width="5" fill="none" opacity="0.9" pointer-events="none" />
+          {% if line.purchasable_glow %}
+          <path class="normal-only" d="{{ line.path.d }}" stroke="#ffd700" stroke-width="6" fill="none" opacity="0.9" pointer-events="none" />
+          {% endif %}
+          {% if line.open_tick %}
+          <path data-open-tick class="normal-only" d="{{ line.open_tick }}" stroke="#6b7280" stroke-width="4" stroke-linecap="round" pointer-events="none" />
+          {% endif %}
+          {% if line.flow_arrow %}
+          {# The arrow points along +x before it is turned to the flow's direction. #}
+          <path data-flow-arrow="{{ line.line_id }}" class="market-only" transform="translate({{ line.flow_arrow.xy[0] | round(3) }} {{ line.flow_arrow.xy[1] | round(3) }}) rotate({{ line.flow_arrow.angle_deg | round(3) }})"
+            d="M 0 0 L -19.906 9.368 L -13.2 0 L -19.906 -9.368 Z" stroke="#000000" stroke-width="1" fill="#7a7a7a" opacity="0.9" pointer-events="none" />
+          {% endif %}
+          {% if line.buy %}{{ buy_button(line.buy) }}{% endif %}
+          {% if line.toggle %}{{ toggle_button(line.toggle) }}{% endif %}
+        </g>
+        {% endfor %}
+
+        {% for bus in grid.buses %}
+        <g data-bus="{{ bus.bus_id }}" data-info="{{ bus.info.key }}"{% if bus.popover %} data-popover="bus-{{ bus.bus_id }}"{% endif %}>
+          <rect x="{{ (bus.xy[0] - 14) | round(3) }}" y="{{ (bus.xy[1] - 8) | round(3) }}" width="28" height="16" fill="transparent" class="cursor-pointer" />
+          <rect x="{{ (bus.xy[0] - 12) | round(3) }}" y="{{ (bus.xy[1] - 6) | round(3) }}" width="24" height="12" rx="2" fill="#000000" stroke="#374151" stroke-width="1" pointer-events="none" />
+          {% if bus.migration_target %}
+          <rect data-migration-bus="{{ bus.bus_id }}" class="normal-only cursor-pointer" x="{{ (bus.xy[0] - 16) | round(3) }}" y="{{ (bus.xy[1] - 10) | round(3) }}" width="32" height="20" rx="4" fill="#FFFF00" opacity="0.3"
+            hx-post="/game/{{ view.game_id }}/migrate" hx-vals='{{ {"bus": bus.bus_id | int} | tojson }}' hx-target="#game-view" hx-swap="innerHTML" />
+          {% endif %}
+        </g>
+        {% endfor %}
+
+        {% for asset in grid.assets %}
+        <g data-asset="{{ asset.asset_id }}" data-info="{{ asset.info.key }}"{% if asset.dimmed %} class="dimmed"{% endif %}>
+          {% if asset.prop %}
+          {{ prop(asset.prop, asset.colour, asset.xy[0], asset.xy[1], 0.5) }}
+          {% else %}
+          {% if asset.buy %}
+          <circle class="normal-only animate-pulse" cx="{{ asset.xy[0] | round(3) }}" cy="{{ asset.xy[1] | round(3) }}" r="5" fill="none" stroke="#ffd700" stroke-width="3" opacity="0.8" pointer-events="none" />
+          {% endif %}
+          {{ prop_fallback(asset.colour, asset.xy[0], asset.xy[1], asset.fallback_letter) }}
+          {% endif %}
+          {% if asset.buy %}{{ buy_button(asset.buy) }}{% endif %}
+          {% if asset.toggle %}{{ toggle_button(asset.toggle) }}{% endif %}
+        </g>
+        {% endfor %}
+
+        {% for arrow in grid.migration_arrows %}
+        <path data-migration-arrow="{{ arrow.bus_id }}" class="normal-only" d="{{ arrow.d }}" fill="none" stroke="#FFFF00" stroke-width="3" stroke-opacity="0.5" marker-end="url(#migration-arrowhead)" pointer-events="none" hidden />
+        {% endfor %}
+      </svg>
+    </div>
+  </div>
+  {% include "_info.html" %}
+</div>

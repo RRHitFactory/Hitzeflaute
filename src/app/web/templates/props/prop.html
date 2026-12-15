@@ -1,0 +1,5 @@
+{# Draws the asset prop called `name`, one of the rendering module's prop names. #}
+{% macro prop(name, colour, x, y, scale) -%}
+{%- import "props/" ~ name ~ ".html" as drawing -%}
+{{ drawing["prop_" ~ name](colour, x, y, scale) }}
+{%- endmacro %}

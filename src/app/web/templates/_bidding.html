@@ -1,0 +1,51 @@
+<div id="bidding-table" class="bg-white rounded-lg shadow-sm border p-4">
+  {% if not view.bidding.rows %}
+    <h3 class="text-lg font-bold mb-2 text-black">Bidding Table</h3>
+    <p class="text-gray-600">No assets owned by this player.</p>
+  {% else %}
+    <h3 class="text-lg font-bold mb-4 text-black">Bidding Table</h3>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left text-gray-500">
+        <thead class="text-xs text-gray-700 bg-gray-50">
+          <tr class="uppercase">
+            <th scope="col" class="px-3 pt-1">Asset</th>
+            <th scope="col" class="px-3 pt-1">Bus</th>
+            <th scope="col" class="px-3 pt-1">Power</th>
+            <th scope="col" class="px-3 pt-1">Marginal Cost</th>
+            <th scope="col" class="px-3 pt-1">Bid</th>
+            <th scope="col" class="px-3 pt-1">Cost</th>
+          </tr>
+          <tr>
+            <th scope="col" class="px-3 pb-1"></th>
+            <th scope="col" class="px-3 pb-1"></th>
+            <th scope="col" class="px-3 pb-1">MW</th>
+            <th scope="col" class="px-3 pb-1">€/MWh</th>
+            <th scope="col" class="px-3 pb-1">€/MWh</th>
+            <th scope="col" class="px-3 pb-1">€</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in view.bidding.rows %}
+            <tr data-asset-id="{{ row.asset_id }}" class="bg-white border-b hover:bg-gray-50">
+              <td class="px-3 py-2 font-medium text-gray-900">{{ row.label }}</td>
+              <td class="px-3 py-2">{{ row.bus_id }}</td>
+              <td class="px-3 py-2">{{ "%.0f" | format(row.power_mw) }}</td>
+              <td class="px-3 py-2">{{ "%.0f" | format(row.marginal_cost) }}</td>
+              <td class="px-3 py-2">
+                <form data-bid-form hx-post="/game/{{ view.game_id }}/bid" hx-trigger="change" hx-target="#game-view" hx-swap="innerHTML">
+                  <input type="hidden" name="asset_id" value="{{ row.asset_id }}">
+                  <input type="number" name="bid_price" data-bid-asset="{{ row.asset_id }}" step="1" min="0" value="{{ '{:.10g}'.format(row.bid) }}" aria-label="Bid for {{ row.label }}" class="w-24 px-2 py-1 border rounded text-sm">
+                </form>
+              </td>
+              <td data-column="cost" class="px-3 py-2 font-medium">{{ "%.0f" | format(row.cost) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="mb-4 p-3 bg-gray-50 rounded-lg">
+      <p class="text-sm text-gray-600">Total Bid Cost / Available Money:</p>
+      <p id="bidding-total" class="text-lg font-bold {{ 'text-red-600' if view.bidding.over_budget else 'text-green-600' }}">{{ "%.0f" | format(view.bidding.total_cost) }} / {{ "%.0f" | format(view.bidding.budget) }}</p>
+    </div>
+  {% endif %}
+</div>
