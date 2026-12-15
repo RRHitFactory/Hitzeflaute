@@ -17,7 +17,7 @@ from src.new_game.generators.generator_maker import GeneratorMaker
 from src.new_game.loads.load_maker import LoadMaker
 from src.new_game.transmission.transmission_maker import TransmissionMaker
 from src.new_game.trigram_maker import make_trigrams
-from src.tools.random_choice import random_choice_multi, shuffle
+from src.tools.random_choice import random_choice, random_choice_multi, shuffle
 
 __all__ = ["GameInitializer"]
 
@@ -99,11 +99,26 @@ class TransmissionTopologyMaker:
     @staticmethod
     def make_random(bus_repo: BusRepo, n_connections: int, max_lines_per_bus: int) -> Topology:
         """
-        Create a random transmission topology with the specified number of buses and connections
+        Create a random transmission topology with the specified number of buses and connections.
+
+        A random spanning tree comes first, so every bus is connected whatever the shuffle; the remaining
+        connections are random pairs. The tree is kept even when it needs more lines than n_connections.
         """
-        randomly_sorted_possible_connections = shuffle(TransmissionTopologyMaker._get_bus_combinations(bus_repo))
+        assert max_lines_per_bus >= 2 or len(bus_repo) <= 2, "Connecting more than two buses needs at least two lines per bus"
         count_bus_sockets = {bus_id: 0 for bus_id in bus_repo.bus_ids}
         selected_connections: Topology = set()
+
+        buses_in_random_order = shuffle(x=bus_repo.bus_ids)
+        for i, new_bus in enumerate(buses_in_random_order[1:], start=1):
+            # The bus added last has a single line, so with two or more lines per bus the tree always has a free socket.
+            tree_buses_with_free_socket = [bus_id for bus_id in buses_in_random_order[:i] if count_bus_sockets[bus_id] < max_lines_per_bus]
+            tree_bus = random_choice(x=tree_buses_with_free_socket)
+            bus1, bus2 = sorted((new_bus, tree_bus))
+            selected_connections.add((bus1, bus2))
+            count_bus_sockets[bus1] += 1
+            count_bus_sockets[bus2] += 1
+
+        randomly_sorted_possible_connections = shuffle(TransmissionTopologyMaker._get_bus_combinations(bus_repo))
         for bus1, bus2 in randomly_sorted_possible_connections:
             if (bus1, bus2) in selected_connections or count_bus_sockets[bus1] >= max_lines_per_bus or count_bus_sockets[bus2] >= max_lines_per_bus:
                 continue
@@ -342,13 +357,15 @@ class GameInitializer:
             case "grid":
                 n_buses_per_row = math.ceil(math.sqrt(self.settings.n_buses))
                 n_buses_per_col = math.ceil(self.settings.n_buses / n_buses_per_row)
-                return BusTopologyMaker.make_grid(n_buses_per_row=n_buses_per_row, n_buses_per_col=n_buses_per_col, x_range=self.settings.map_area.width * 0.9, y_range=self.settings.map_area.height * 0.9)
+                return BusTopologyMaker.make_grid(
+                    n_buses_per_row=n_buses_per_row, n_buses_per_col=n_buses_per_col, x_range=self.settings.map_area.width * 0.9, y_range=self.settings.map_area.height * 0.9
+                )
             case "random":
                 return BusTopologyMaker.make_random(n_buses=self.settings.n_buses, x_range=self.settings.map_area.width * 0.9, y_range=self.settings.map_area.height * 0.9)
             case "regular_polygon":
                 return BusTopologyMaker.make_regular_polygon(n_buses=self.settings.n_buses, radius=self.settings.map_area.height * 0.9 / 2)
             case "layered_polygon":
-                n_buses_per_layer = n_human_players if n_human_players >=3 else 3
+                n_buses_per_layer = n_human_players if n_human_players >= 3 else 3
                 return BusTopologyMaker.make_layered_polygon(n_buses=self.settings.n_buses, n_buses_per_layer=n_buses_per_layer, radius=self.settings.map_area.height * 0.9 / 2)
             case _:
                 raise ValueError(f"Invalid bus topology: {self.settings.bus_topology}")
@@ -363,7 +380,7 @@ class GameInitializer:
                 n_buses_per_row = math.floor(math.sqrt(self.settings.n_buses))
                 return TransmissionTopologyMaker.make_grid(bus_repo, n_buses_per_row=n_buses_per_row)
             case "spiderweb":
-                n_buses_per_layer = n_human_players if n_human_players >=3 else 3
+                n_buses_per_layer = n_human_players if n_human_players >= 3 else 3
                 return TransmissionTopologyMaker.make_spiderweb(bus_repo, n_buses_per_layer=n_buses_per_layer)
             case _:
                 raise ValueError(f"Invalid transmission topology: {self.settings.transmission_topology}")

@@ -1,19 +1,33 @@
+import itertools
+from collections import Counter
+
+from src.ids import BusId, GameId, PlayerId
 from src.models.assets import AssetInfo, AssetRepo
 from src.models.buses import Bus, BusRepo
 from src.models.game_settings import GameSettings
 from src.models.game_state import GameState
-from src.ids import GameId, PlayerId
 from src.models.transmission import TransmissionRepo
-from src.new_game.new_game import GameInitializer
+from src.new_game.new_game import GameInitializer, TransmissionTopologyMaker
 from src.new_game.trigram_maker import make_trigrams
 from tests.base_test import BaseTest
-import itertools
+from tests.utils.repo_maker import BusRepoMaker
 
 
 def get_cartesian_product_of_topologies():
     bus_topologies = ["line", "grid", "random", "regular_polygon", "layered_polygon"]
     transmission_topologies = ["sequential", "random", "grid", "spiderweb"]
     return itertools.product(bus_topologies, transmission_topologies)
+
+
+def buses_reachable_from_the_first(bus_repo: BusRepo, topology: set[tuple[BusId, BusId]]) -> set[BusId]:
+    reached = {bus_repo.bus_ids[0]}
+    frontier = [bus_repo.bus_ids[0]]
+    while frontier:
+        bus_id = frontier.pop()
+        neighbours = {other for line in topology if bus_id in line for other in line} - reached
+        reached |= neighbours
+        frontier.extend(neighbours)
+    return reached
 
 
 class TestGameInitializer(BaseTest):
@@ -67,12 +81,20 @@ class TestGameInitializer(BaseTest):
     def test_create_new_game_with_custom_topologies(self):
         for bus_topo, transmission_topo in get_cartesian_product_of_topologies():
             custom_settings = self._change_settings(bus_topology=bus_topo, transmission_topology=transmission_topo)
-            game_initializer = GameInitializer(settings=custom_settings)
-            try:
+            with self.subTest(bus_topology=bus_topo, transmission_topology=transmission_topo):
+                game_initializer = GameInitializer(settings=custom_settings)
                 gs = game_initializer.create_new_game(game_id=self.game_id, player_names=self.player_names)
                 self.assertEqual(len(gs.buses), custom_settings.n_buses)
-            except Exception:
-                self.assertTrue(False, f"Failed to create game with bus topology {bus_topo} and transmission topology {transmission_topo}")
+
+    def test_random_transmission_topology_connects_every_bus_within_the_line_limit(self) -> None:
+        for max_lines_per_bus in (2, 3, 5):
+            for _ in range(200):
+                bus_repo = BusRepoMaker.make_quick(n_buses=10)
+                topology = TransmissionTopologyMaker.make_random(bus_repo=bus_repo, n_connections=20, max_lines_per_bus=max_lines_per_bus)
+
+                self.assertEqual(buses_reachable_from_the_first(bus_repo=bus_repo, topology=topology), set(bus_repo.bus_ids))
+                lines_per_bus = Counter(bus_id for line in topology for bus_id in line)
+                self.assertLessEqual(max(lines_per_bus.values()), max_lines_per_bus)
 
     def test_trigram(self) -> None:
         names = ["Sergio Zambrano", "Roman Cantu", "Giancarlo Marzano", "Alberte Bouso", "Robbie Muir"]

@@ -36,7 +36,7 @@ def make_game_state(game_id: GameId, turn_type: TurnType) -> GameState:
         for player_id, name in names.items()
     ]
     player_repo = (PlayerRepoMaker() + players).make()
-    return GameStateMaker().add_game_id(game_id).add_game_settings(GameSettings(turn_type=turn_type)).add_player_repo(player_repo).make()
+    return GameStateMaker().add_game_id(game_id).add_game_settings(GameSettings(turn_type=turn_type)).add_player_repo(player_repo).add_phase(Phase.CONSTRUCTION).make()
 
 
 def drain(queue: asyncio.Queue[SseEvent]) -> list[SseEvent]:
