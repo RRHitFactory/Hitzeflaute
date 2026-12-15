@@ -186,13 +186,11 @@ class TestBuildGameView(BaseTest):
         assert bidding is not None
         self.assertEqual([row.cost for row in bidding.rows], [0.0, 0.0, 0.0])
 
-    def test_over_budget_against_zero_for_negative_money_disables_end_turn(self) -> None:
+    def test_over_budget_against_zero_for_negative_money(self) -> None:
         game_state = make_game_state(turn_type="online", phase=Phase.BIDDING, having_turn=[ALICE], alice_money=-10.0)
         view = build_game_view(game_state=game_state, viewer=resolve_viewer(game_state=game_state, cookie_player_id=ALICE), notices=[])
         assert view.bidding is not None
         self.assertEqual((view.bidding.total_cost, view.bidding.budget, view.bidding.over_budget), (150.0, 0.0, True))
-        self.assertTrue(view.viewer.controls_enabled)
-        self.assertFalse(view.end_turn_enabled)
 
     def test_no_bidding_table_outside_bidding_or_without_controls(self) -> None:
         cases = [
@@ -367,14 +365,14 @@ class TestGamePages(BaseTest):
         self.assertEqual([row["data-asset-id"] for row in bob_soup.select("#bidding-table tbody tr")], [str(BOB_GENERATOR), str(BOB_FREEZER)])
         self.assertNotIn("27", self.select_tag(bob_soup, "#bidding-table").get_text())
 
-    def test_over_budget_shows_the_total_red_and_disables_end_turn(self) -> None:
+    def test_over_budget_shows_the_total_red_with_no_warning_and_end_turn_enabled(self) -> None:
         game_id = self.store(make_game_state(turn_type="hotseat", phase=Phase.BIDDING, having_turn=[ALICE], alice_money=-10.0))
         soup = self.get_view(game_id=game_id, cookie=None)
         total = self.select_tag(soup, "#bidding-total")
         self.assertIn("text-red-600", total["class"])
         self.assertEqual(total.get_text(strip=True), "150 / 0")
-        self.assertIn("exceeds available money", self.select_tag(soup, "#bidding-table").get_text())
-        self.assertTrue(self.select_tag(soup, "#end-turn").has_attr("disabled"))
+        self.assertNotIn("exceeds", self.select_tag(soup, "#bidding-table").get_text())
+        self.assertFalse(self.select_tag(soup, "#end-turn").has_attr("disabled"))
 
     def test_within_budget_shows_the_total_green(self) -> None:
         game_id = self.store(make_game_state(turn_type="hotseat", phase=Phase.BIDDING, having_turn=[ALICE]))

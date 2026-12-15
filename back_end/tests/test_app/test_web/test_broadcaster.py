@@ -77,9 +77,21 @@ class TestChanged(BroadcasterTest):
         self.broadcast(game_state=self.online_game)
 
         for queue in own_queues:
-            self.assertEqual(drain(queue), [SseEvent(event="changed", data="")])
+            self.assertEqual(drain(queue), [SseEvent(event="changed", data="1")])
         for queue in [*other_queues, lobby_queue]:
             self.assertTrue(queue.empty())
+
+    def test_changed_carries_the_view_version_counted_per_game(self) -> None:
+        queue = self.broadcaster.connect_game(game_id=GameId(1), viewer_id=ALICE)
+        other_game = replace(self.online_game, game_id=GameId(2))
+
+        self.broadcast(game_state=self.online_game)
+        self.broadcast(game_state=other_game)
+        self.broadcast(game_state=self.online_game)
+
+        self.assertEqual([event.data for event in drain(queue)], ["1", "2"])
+        self.assertEqual((self.broadcaster.view_version(game_id=GameId(1)), self.broadcaster.view_version(game_id=GameId(2))), (2, 1))
+        self.assertEqual(self.broadcaster.view_version(game_id=GameId(3)), 0)
 
     def test_a_plain_update_sends_no_announcement(self) -> None:
         queue = self.broadcaster.connect_game(game_id=GameId(1), viewer_id=ALICE)

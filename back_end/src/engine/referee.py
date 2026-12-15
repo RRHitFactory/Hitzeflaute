@@ -155,7 +155,7 @@ class Referee:
                 game_id=new_gs.game_id,
                 player_id=new_gs.transmission[transmission_id].owner_player,
                 transmission_id=transmission_id,
-                message=f"Transmission line {TransmissionId} has worn due to congestion, it can only withstand {new_gs.transmission[transmission_id].health} more congested periods.",
+                message=f"Transmission line {transmission_id} has worn due to congestion, it can only withstand {new_gs.transmission[transmission_id].health} more congested periods.",
             )
             for transmission_id in congested_transmissions
         ]

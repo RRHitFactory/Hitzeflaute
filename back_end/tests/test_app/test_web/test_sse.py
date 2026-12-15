@@ -1,7 +1,8 @@
 import asyncio
 import tempfile
-from collections.abc import Callable
-from dataclasses import dataclass
+import threading
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
 from pathlib import Path
 from unittest import IsolatedAsyncioTestCase
 
@@ -15,7 +16,9 @@ from src.app.lobby_manager import LobbyManager
 from src.app.web.broadcaster import Broadcaster
 from src.app.web.routes import get_web_router, player_cookie_name
 from src.engine.engine import Engine
-from src.models.message import GameUpdate
+from src.models.game_state import GameState, Phase
+from src.models.message import ClearAuction, EndTurn, GameUpdate, ToGameMessage
+from src.models.message import Message as EngineMessage
 from tests.test_app.test_web.test_pages import SilentFrontEnd
 
 TIMEOUT_SECONDS = 5.0
@@ -112,7 +115,7 @@ class TestSseRoutes(IsolatedAsyncioTestCase):
 
         self.assertEqual(start["status"], 200)
         self.assertIn((b"content-type", b"text/event-stream; charset=utf-8"), start["headers"])
-        self.assertEqual(frames[0], "event: changed\ndata: \n\n")
+        self.assertEqual(frames[0], "event: changed\ndata: 1\n\n")
         announce_lines = frames[1].removesuffix("\n\n").split("\n")
         self.assertEqual(announce_lines[0], "event: announce")
         self.assertGreater(len(announce_lines), 2)
@@ -158,3 +161,39 @@ class TestServerFrontEnd(IsolatedAsyncioTestCase):
 
         paths = [getattr(route, "path", "") for route in app.routes]
         self.assertEqual([path for path in paths if path.startswith(("/api", "/ws"))], [])
+
+
+class ClearingGatedEngine(Engine):
+    """The engine, holding the market clearing until the test releases it."""
+
+    def __init__(self) -> None:
+        self.release = threading.Event()
+
+    def handle_message(self, game_state: GameState, msg: ToGameMessage) -> tuple[GameState, Sequence[EngineMessage]]:  # type: ignore[override]
+        if isinstance(msg, ClearAuction):
+            self.release.wait(timeout=TIMEOUT_SECONDS)
+        return Engine.handle_message(game_state=game_state, msg=msg)
+
+
+class TestClearingSpinnerReachesEveryone(IsolatedAsyncioTestCase):
+    async def test_a_waiting_player_gets_the_clearing_spinner_while_the_market_clears(self) -> None:
+        with tempfile.TemporaryDirectory() as cache_dir:
+            game_repo = FileGameStateRepo(cache_dir=Path(cache_dir))
+            game_id = GameManager.new_game(game_repo=game_repo, player_names=["Alice", "Bob"], turn_type="online")
+            new_game = game_repo.read(game_id)
+            alice, bob = new_game.players.human_player_ids
+            # Bob has bid, so Alice's End Turn clears the auction.
+            game_repo.update(replace(new_game, phase=Phase.BIDDING).update(new_game.players.end_turn(player_id=bob)))
+            broadcaster = Broadcaster()
+            engine = ClearingGatedEngine()
+            game_manager = GameManager(game_repo=game_repo, game_engine=engine, front_end=broadcaster)
+            bob_queue = broadcaster.connect_game(game_id=game_id, viewer_id=bob)
+
+            end_turn = asyncio.create_task(game_manager.handle_player_message(game_id=game_id, msg=EndTurn(game_id=game_id, player_id=alice)))
+            first_event = await asyncio.wait_for(bob_queue.get(), timeout=2 * TIMEOUT_SECONDS)
+            is_cleared = end_turn.done()
+            engine.release.set()
+            await end_turn
+
+        self.assertEqual(first_event.event, "clearing")
+        self.assertFalse(is_cleared)

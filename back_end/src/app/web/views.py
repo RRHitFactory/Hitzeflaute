@@ -193,7 +193,6 @@ class GameView:
     phase: Phase
     is_online: bool
     viewer: Viewer
-    end_turn_enabled: bool  # controls enabled and not over budget
     end_turn_clears_auction: bool  # the viewer is the last bidder
     players: list[PlayerRow]
     grid: GridView
@@ -268,7 +267,6 @@ def build_game_view(game_state: GameState, viewer: Viewer, notices: list[str]) -
         phase=game_state.phase,
         is_online=not game_state.is_hotseat,
         viewer=viewer,
-        end_turn_enabled=viewer.controls_enabled and not (bidding is not None and bidding.over_budget),
         end_turn_clears_auction=is_last_bidder(game_state=game_state, viewer=viewer),
         players=build_player_rows(game_state=game_state, viewer_id=viewer.player_id),
         grid=build_grid(game_state=game_state, viewer=viewer),

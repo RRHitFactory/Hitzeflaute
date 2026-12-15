@@ -120,6 +120,8 @@ class TestReferee(BaseTest):
                 congested_transmissions.append(transmission)
 
         self.assertGreaterEqual(len(update_msgs), n_congested_lines)
+        for msg in update_msgs:
+            self.assertTrue(msg.message.startswith(f"Transmission line {msg.transmission_id} has worn"))
 
         for transmission in congested_transmissions:
             if transmission.health > 1:

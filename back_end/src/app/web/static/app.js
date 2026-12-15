@@ -9,13 +9,16 @@
   let hoveredInfoKey = null;
   let shownMigrationBusId = null;
   let openPopoverId = null;
+  let isPopoverPinned = false;
   let savedScroll = null;
   let isViewSwapPending = false;
   let deferredRefresh = null;
   let focusedBid = null;
+  let pendingConfirmation = null;
 
   const gameShell = () => document.getElementById("game-shell");
   const gameView = () => document.getElementById("game-view");
+  const confirmDialog = () => document.getElementById("confirm-dialog");
   const elementOf = (target) => (target instanceof Element ? target : null);
   const isBidInput = (element) => element instanceof HTMLInputElement && element.name === BID_INPUT_NAME;
   const closestValue = (element, attribute) => element?.closest(`[${attribute}]`)?.getAttribute(attribute) ?? null;
@@ -77,7 +80,8 @@
     }
   }
 
-  // Market popovers
+  // Market popovers: hovering a bus or line shows its results; a click pins them open until the
+  // close button, a second click on it, or a click on another bus or line.
 
   function closePopover() {
     const popover = openPopoverId === null ? null : document.getElementById(`popover-${openPopoverId}`);
@@ -85,6 +89,7 @@
       popover.hidden = true;
     }
     openPopoverId = null;
+    isPopoverPinned = false;
   }
 
   function openPopover(popoverId) {
@@ -94,6 +99,25 @@
       popover.hidden = false;
       openPopoverId = popoverId;
     }
+  }
+
+  // Confirmation: a request with hx-confirm waits for the page's own dialog instead of the
+  // browser's, and is issued only when the player confirms. Escape or a click outside cancels.
+
+  function askToConfirm(question, issueRequest) {
+    const dialog = confirmDialog();
+    dialog.querySelector("[data-confirm-question]").textContent = question;
+    pendingConfirmation = { issueRequest };
+    dialog.showModal();
+  }
+
+  function settleConfirmation() {
+    const confirmation = pendingConfirmation;
+    pendingConfirmation = null;
+    if (confirmation !== null && confirmDialog().returnValue === "confirm") {
+      confirmation.issueRequest(true);
+    }
+    runDeferredRefresh();
   }
 
   // Surviving re-renders of the view
@@ -144,25 +168,38 @@
       }
     }
     const popoverId = openPopoverId;
+    const wasPinned = isPopoverPinned;
     openPopoverId = null;
     offerViewToggle();
     if (popoverId !== null && currentViewMode() === "market") {
       openPopover(popoverId);
+      isPopoverPinned = wasPinned;
     }
     showInfo(hoveredInfoKey);
     showMigrationArrow(shownMigrationBusId);
     restoreBidFocus();
   }
 
-  // A refresh deferred while a bid has focus runs once focus leaves the bids, unless a request from
-  // the view, such as the bid's own post, is in flight: its response brings the fresh view and
-  // drops the deferred refresh.
+  // The view says which of the game's updates it shows. Each changed event carries the update's
+  // number, so a view that already shows it, such as the response to the player's own action,
+  // is not fetched again.
+  function renderedViewVersion() {
+    return Number(document.getElementById("view-version")?.getAttribute("data-version") ?? Number.NaN);
+  }
+
+  const isViewRequestInFlight = () => gameView().querySelector(".htmx-request") !== null;
+
+  // Re-rendering the view under an open confirmation would drop the element whose request it holds.
+  const isRefreshBlocked = () => isBidInput(document.activeElement) || isViewRequestInFlight() || pendingConfirmation !== null;
+
+  // A refresh is deferred while a bid has focus, a request from the view is in flight or a
+  // confirmation is open. It runs once none of these holds, unless a view that swapped in since
+  // already shows its update.
   function runDeferredRefresh() {
-    const isViewRequestInFlight = gameView().querySelector(".htmx-request") !== null;
-    if (deferredRefresh === null || isBidInput(document.activeElement) || isViewRequestInFlight) {
+    if (deferredRefresh === null || isRefreshBlocked()) {
       return;
     }
-    const issueRequest = deferredRefresh;
+    const { issueRequest } = deferredRefresh;
     deferredRefresh = null;
     issueRequest();
   }
@@ -171,7 +208,10 @@
 
   document.addEventListener("mouseover", (event) => {
     const target = elementOf(event.target);
-    const infoKey = closestValue(target, "data-info");
+    const isMarketView = currentViewMode() === "market";
+    const popoverId = closestValue(target, "data-popover");
+    // In market view an item with market results shows those alone, without its hover info.
+    const infoKey = isMarketView && popoverId !== null ? null : closestValue(target, "data-info");
     if (infoKey !== hoveredInfoKey) {
       showInfo(infoKey);
     }
@@ -179,18 +219,33 @@
     if (busId !== shownMigrationBusId) {
       showMigrationArrow(busId);
     }
+    if (isMarketView && !isPopoverPinned && popoverId !== openPopoverId) {
+      if (popoverId === null) {
+        closePopover();
+      } else {
+        openPopover(popoverId);
+      }
+    }
   });
 
   document.addEventListener("mouseout", (event) => {
     if (event.relatedTarget === null) {
       showInfo(null);
       showMigrationArrow(null);
+      if (!isPopoverPinned) {
+        closePopover();
+      }
     }
   });
 
   document.addEventListener("click", (event) => {
     const target = elementOf(event.target);
     if (target === null) {
+      return;
+    }
+    if (target === confirmDialog()) {
+      // The form fills the dialog, so a click on the dialog itself is a click on its backdrop.
+      target.close("cancel");
       return;
     }
     const mode = closestValue(target, "data-view-mode");
@@ -204,19 +259,32 @@
     }
     const popoverId = closestValue(target, "data-popover");
     if (popoverId !== null && currentViewMode() === "market") {
-      if (popoverId === openPopoverId) {
+      if (popoverId === openPopoverId && isPopoverPinned) {
         closePopover();
       } else {
         openPopover(popoverId);
+        isPopoverPinned = true;
       }
     }
   });
 
+  // A refresh from a reconnect carries no update number and is never skipped.
   document.addEventListener("htmx:confirm", (event) => {
-    const isStreamRefresh = event.detail.elt === gameView() && event.detail.triggeringEvent?.type === "sse:changed";
-    if (isStreamRefresh && isBidInput(document.activeElement)) {
+    if (event.detail.question) {
       event.preventDefault();
-      deferredRefresh = event.detail.issueRequest;
+      askToConfirm(event.detail.question, event.detail.issueRequest);
+      return;
+    }
+    const isStreamRefresh = event.detail.elt === gameView() && event.detail.triggeringEvent?.type === "sse:changed";
+    if (!isStreamRefresh) {
+      return;
+    }
+    const version = Number(event.detail.triggeringEvent.detail?.data ?? Number.NaN);
+    if (version <= renderedViewVersion()) {
+      event.preventDefault();
+    } else if (isRefreshBlocked()) {
+      event.preventDefault();
+      deferredRefresh = { issueRequest: event.detail.issueRequest, version };
     }
   });
 
@@ -281,10 +349,15 @@
   document.addEventListener("htmx:afterSwap", () => {
     if (isViewSwapPending) {
       isViewSwapPending = false;
-      deferredRefresh = null;
+      if (deferredRefresh !== null && !(deferredRefresh.version > renderedViewVersion())) {
+        deferredRefresh = null;
+      }
       restoreViewState();
+      runDeferredRefresh();
     }
   });
+
+  confirmDialog()?.addEventListener("close", settleConfirmation);
 
   // Connection dot. A reconnect refreshes the view, since changes made while disconnected were missed.
   document.addEventListener("htmx:sseOpen", () => {

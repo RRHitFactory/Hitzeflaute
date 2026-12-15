@@ -19,16 +19,19 @@ class SseEvent:
 
 class Broadcaster:
     """
-    Holds one queue per open browser stream, for games and for lobbies, and each player's queued notices.
+    Holds one queue per open browser stream, for games and for lobbies, each player's queued notices, and each game's view version.
 
     Every method runs on the event loop and never suspends: the engine calls the two front-end
-    methods while its lock is held, so they only put onto unbounded queues.
+    methods while its lock is held, so they only put onto unbounded queues. The view version
+    counts a game's updates; a changed event carries it, so a page whose view already shows it
+    need not fetch the view again.
     """
 
     def __init__(self) -> None:
         self._game_streams: dict[tuple[GameId, PlayerId | None], list[asyncio.Queue[SseEvent]]] = {}
         self._lobby_streams: dict[GameId, list[asyncio.Queue[SseEvent]]] = {}
         self._notices: dict[tuple[GameId, PlayerId], list[str]] = {}
+        self._view_versions: dict[GameId, int] = {}
 
     async def handle_player_messages(self, msgs: list[GameToPlayerMessage]) -> None:
         # A bare acknowledgement says nothing the re-rendered view does not show.
@@ -39,10 +42,12 @@ class Broadcaster:
 
     async def broadcast_to_players(self, game_id: GameId, message: GameUpdate) -> None:
         is_online = not message.game_state.is_hotseat
+        view_version = self.view_version(game_id=game_id) + 1
+        self._view_versions[game_id] = view_version
         for (stream_game_id, viewer_id), queues in self._game_streams.items():
             if stream_game_id != game_id:
                 continue
-            events = [clearing_event(update=message, viewer_id=viewer_id) if message.game_state.phase == Phase.DA_AUCTION else SseEvent(event="changed", data="")]
+            events = [clearing_event(update=message, viewer_id=viewer_id) if message.game_state.phase == Phase.DA_AUCTION else SseEvent(event="changed", data=str(view_version))]
             announcement = build_announcement(update=message, viewer_id=viewer_id, is_online=is_online)
             if announcement is not None:
                 events.append(SseEvent(event="announce", data=render_partial(name="_announcement.html", announcement=announcement)))
@@ -70,6 +75,9 @@ class Broadcaster:
 
     def pop_notices(self, game_id: GameId, player_id: PlayerId) -> list[str]:
         return self._notices.pop((game_id, player_id), [])
+
+    def view_version(self, game_id: GameId) -> int:
+        return self._view_versions.get(game_id, 0)
 
 
 def clearing_event(update: GameUpdate, viewer_id: PlayerId | None) -> SseEvent:

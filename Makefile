@@ -33,7 +33,7 @@ help:
 	@echo "make format-backend    - format backend with ruff"
 	@echo "make fix-imports       - fix imports in back_end/src (replace 'from backend.src' with 'from src')"
 	@echo "make install           - install backend dependencies"
-	@echo "make install-backend   - install backend dependencies (creates back_end/.venv, prefers uv sync)"
+	@echo "make install-backend   - install backend dependencies (uv sync into back_end/.venv)"
 	@echo "make pre-commit        - run fix-imports and format (good for pre-commit hook)"
 	@echo "make run               - start the server, which serves the game at http://127.0.0.1:8000"
 	@echo "make run-backend       - start backend (tries common scripts/commands)"
@@ -96,8 +96,5 @@ run-backend:
 install: install-backend
 
 install-backend:
-	@echo "Installing backend dependencies (installing uv and running uv sync)..."
-	@cd back_end && \
-	if [ -f ".venv/bin/python" ]; then PY=".venv/bin/python"; elif [ -f ".venv/Scripts/python.exe" ]; then PY=".venv/Scripts/python.exe"; else python -m venv .venv && PY=".venv/bin/python"; fi; \
-	$${PY} -m pip install uv || echo "pip install uv failed"; \
-	$${PY} -m uv sync || echo "uv sync failed"
+	@command -v uv >/dev/null 2>&1 || { echo "uv not found: install it from https://docs.astral.sh/uv/getting-started/installation/"; exit 1; }
+	cd back_end && env -u VIRTUAL_ENV uv sync

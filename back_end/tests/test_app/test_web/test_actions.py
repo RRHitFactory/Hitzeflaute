@@ -61,6 +61,7 @@ class TestActionRoutes(BaseTest):
         self.cache_dir = tempfile.TemporaryDirectory()
         self.game_repo = FileGameStateRepo(cache_dir=Path(self.cache_dir.name))
         broadcaster = Broadcaster()
+        self.broadcaster = broadcaster
         self.front_end = PhaseRecordingFrontEnd(broadcaster=broadcaster)
         game_manager = GameManager(game_repo=self.game_repo, game_engine=Engine(), front_end=self.front_end)
         app = FastAPI()
@@ -167,6 +168,23 @@ class TestActionRoutes(BaseTest):
         players = self.stored(game_id=game_id).players
         self.assertFalse(players[ALICE].is_having_turn)
         self.assertTrue(players[BOB].is_having_turn)
+
+    def test_end_turn_over_budget_is_refused_and_keeps_the_turn(self) -> None:
+        # Alice's bids cost 150 against no money.
+        game_id = self.store(make_game_state(turn_type="online", phase=Phase.BIDDING, having_turn=[ALICE, BOB], alice_money=-10.0))
+        soup = self.post(game_id=game_id, action="end_turn", form={}, cookie=ALICE)
+
+        self.assertIn("exceeds your available money", self.banner_text(soup=soup))
+        self.assertTrue(self.stored(game_id=game_id).players[ALICE].is_having_turn)
+
+    def test_the_view_after_an_action_carries_the_game_view_version(self) -> None:
+        game_id = self.store(make_action_game_state(turn_type="online", phase=Phase.BIDDING, having_turn=[ALICE, BOB]))
+        soup = self.post(game_id=game_id, action="bid", form={"asset_id": str(ALICE_GENERATOR), "bid_price": "5"}, cookie=ALICE)
+
+        version = soup.select_one("#view-version")
+        assert version is not None
+        self.assertEqual(version["data-version"], str(self.broadcaster.view_version(game_id=game_id)))
+        self.assertEqual(version["data-version"], "1")
 
     def test_player_out_of_turn_sees_the_engine_refusal(self) -> None:
         game_id = self.store(make_action_game_state(turn_type="online", phase=Phase.BIDDING, having_turn=[BOB]))

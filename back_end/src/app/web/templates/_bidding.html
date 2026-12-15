@@ -46,9 +46,6 @@
     <div class="mb-4 p-3 bg-gray-50 rounded-lg">
       <p class="text-sm text-gray-600">Total Bid Cost / Available Money:</p>
       <p id="bidding-total" class="text-lg font-bold {{ 'text-red-600' if view.bidding.over_budget else 'text-green-600' }}">{{ "%.0f" | format(view.bidding.total_cost) }} / {{ "%.0f" | format(view.bidding.budget) }}</p>
-      {% if view.bidding.over_budget %}
-        <p class="mt-2 text-sm text-red-600 font-medium">⚠️ Warning: Total bid cost exceeds available money!</p>
-      {% endif %}
     </div>
   {% endif %}
 </div>

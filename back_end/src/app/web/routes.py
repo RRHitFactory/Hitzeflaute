@@ -14,9 +14,9 @@ from src.app.lobby_manager import LobbyManager
 from src.app.routes.logging import log_exception_with_traceback
 from src.app.web.broadcaster import Broadcaster, SseEvent
 from src.app.web.rendering import PROP_NAMES, TEMPLATES
-from src.app.web.views import PHASE_INFO, build_game_view, resolve_viewer
+from src.app.web.views import PHASE_INFO, build_bidding_table, build_game_view, resolve_viewer
 from src.ids import AssetId, BusId, GameId, PlayerId, TransmissionId
-from src.models.game_state import GameState
+from src.models.game_state import GameState, Phase
 from src.models.message import ActivationUpdateRequest, BuyRequest, EndTurn, FreezerMigrationRequest, PlayerToGameMessage, UpdateBatchBidsRequest
 from src.models.server_models import Lobby, LobbyHostId
 
@@ -65,6 +65,10 @@ def cookie_player_id(request: Request, game_id: GameId) -> PlayerId | None:
 
 class UnreadableForm(ValueError):
     """An action form whose fields do not make a message for the engine."""
+
+
+class RefusedAction(ValueError):
+    """An action the page refuses before it reaches the engine."""
 
 
 def read_id(value: str) -> int:
@@ -191,7 +195,8 @@ def get_web_router(game_manager: GameManager, lobby_manager: LobbyManager, game_
         queued_notices = [] if viewer.player_id is None else broadcaster.pop_notices(game_id=game_state.game_id, player_id=viewer.player_id)
         notices = refusals + queued_notices
         view = build_game_view(game_state=game_state, viewer=viewer, notices=notices)
-        return TEMPLATES.TemplateResponse(request=request, name="_view.html", context={"phase_info": PHASE_INFO[view.phase], "view": view})
+        context = {"phase_info": PHASE_INFO[view.phase], "view": view, "view_version": broadcaster.view_version(game_id=game_state.game_id)}
+        return TEMPLATES.TemplateResponse(request=request, name="_view.html", context=context)
 
     @router.get("/game/{game_id}", response_class=HTMLResponse)
     async def game_page(request: Request, game_id: str) -> HTMLResponse:
@@ -207,7 +212,7 @@ def get_web_router(game_manager: GameManager, lobby_manager: LobbyManager, game_
             return not_found(request=request)
         return view_response(request=request, game_state=game_state, refusals=[])
 
-    async def act(request: Request, game_id: str, build_message: Callable[[GameId, PlayerId], PlayerToGameMessage]) -> HTMLResponse:
+    async def act(request: Request, game_id: str, build_message: Callable[[GameState, PlayerId], PlayerToGameMessage]) -> HTMLResponse:
         """Sends the actor's message to the engine and answers with the view after it, refusals and errors in the banner."""
         game_state = read_game(game_id=game_id)
         if game_state is None:
@@ -216,8 +221,8 @@ def get_web_router(game_manager: GameManager, lobby_manager: LobbyManager, game_
         if actor_id is None:
             return view_response(request=request, game_state=game_state, refusals=["Only a player of this game can act in it."])
         try:
-            message = build_message(game_state.game_id, actor_id)
-        except UnreadableForm as error:
+            message = build_message(game_state, actor_id)
+        except (UnreadableForm, RefusedAction) as error:
             return view_response(request=request, game_state=game_state, refusals=[str(error)])
 
         try:
@@ -231,22 +236,22 @@ def get_web_router(game_manager: GameManager, lobby_manager: LobbyManager, game_
 
     @router.post("/game/{game_id}/buy", response_class=HTMLResponse)
     async def buy(request: Request, game_id: str, purchase_type: Annotated[str, Form()] = "", purchase_id: Annotated[str, Form()] = "") -> HTMLResponse:
-        def build_message(known_game_id: GameId, player_id: PlayerId) -> BuyRequest[AssetId | TransmissionId]:
+        def build_message(game_state: GameState, player_id: PlayerId) -> BuyRequest[AssetId | TransmissionId]:
             id_type = read_choice(value=purchase_type, choices={"asset": AssetId, "transmission": TransmissionId})
-            return BuyRequest(game_id=known_game_id, player_id=player_id, purchase_id=id_type(read_id(value=purchase_id)))
+            return BuyRequest(game_id=game_state.game_id, player_id=player_id, purchase_id=id_type(read_id(value=purchase_id)))
 
         return await act(request=request, game_id=game_id, build_message=build_message)
 
     @router.post("/game/{game_id}/activation", response_class=HTMLResponse)
     async def activation(request: Request, game_id: str, kind: Annotated[str, Form()] = "", id: Annotated[str, Form()] = "", active: Annotated[str, Form()] = "") -> HTMLResponse:
-        def build_message(known_game_id: GameId, player_id: PlayerId) -> ActivationUpdateRequest:
+        def build_message(game_state: GameState, player_id: PlayerId) -> ActivationUpdateRequest:
             item_kind = read_choice(value=kind, choices={"asset": "asset", "line": "line"})
             item_id = read_id(value=id)
             is_active = read_choice(value=active, choices={"true": True, "false": False})
             asset_activation = {AssetId(item_id): is_active} if item_kind == "asset" else {}
             line_activation = {TransmissionId(item_id): is_active} if item_kind == "line" else {}
             return ActivationUpdateRequest(
-                game_id=known_game_id,
+                game_id=game_state.game_id,
                 player_id=player_id,
                 line_activation=MappingProxyType(line_activation),
                 asset_activation=MappingProxyType(asset_activation),
@@ -256,20 +261,26 @@ def get_web_router(game_manager: GameManager, lobby_manager: LobbyManager, game_
 
     @router.post("/game/{game_id}/bid", response_class=HTMLResponse)
     async def bid(request: Request, game_id: str, asset_id: Annotated[str, Form()] = "", bid_price: Annotated[str, Form()] = "") -> HTMLResponse:
-        def build_message(known_game_id: GameId, player_id: PlayerId) -> UpdateBatchBidsRequest:
+        def build_message(game_state: GameState, player_id: PlayerId) -> UpdateBatchBidsRequest:
             bids = {AssetId(read_id(value=asset_id)): read_bid_price(value=bid_price)}
-            return UpdateBatchBidsRequest(game_id=known_game_id, player_id=player_id, bids=MappingProxyType(bids))
+            return UpdateBatchBidsRequest(game_id=game_state.game_id, player_id=player_id, bids=MappingProxyType(bids))
 
         return await act(request=request, game_id=game_id, build_message=build_message)
 
     @router.post("/game/{game_id}/end_turn", response_class=HTMLResponse)
     async def end_turn(request: Request, game_id: str) -> HTMLResponse:
-        return await act(request=request, game_id=game_id, build_message=lambda known_game_id, player_id: EndTurn(game_id=known_game_id, player_id=player_id))
+        def build_message(game_state: GameState, player_id: PlayerId) -> EndTurn:
+            # Bids are checked against the player's money only when they end their turn, so the warning never shows while bids change.
+            if game_state.phase == Phase.BIDDING and build_bidding_table(game_state=game_state, player_id=player_id).over_budget:
+                raise RefusedAction("Your total bid cost exceeds your available money. Lower your bids before you end your turn.")
+            return EndTurn(game_id=game_state.game_id, player_id=player_id)
+
+        return await act(request=request, game_id=game_id, build_message=build_message)
 
     @router.post("/game/{game_id}/migrate", response_class=HTMLResponse)
     async def migrate(request: Request, game_id: str, bus: Annotated[str, Form()] = "") -> HTMLResponse:
-        def build_message(known_game_id: GameId, player_id: PlayerId) -> FreezerMigrationRequest:
-            return FreezerMigrationRequest(game_id=known_game_id, player_id=player_id, asset_id=None, bus=BusId(read_id(value=bus)))
+        def build_message(game_state: GameState, player_id: PlayerId) -> FreezerMigrationRequest:
+            return FreezerMigrationRequest(game_id=game_state.game_id, player_id=player_id, asset_id=None, bus=BusId(read_id(value=bus)))
 
         return await act(request=request, game_id=game_id, build_message=build_message)
 

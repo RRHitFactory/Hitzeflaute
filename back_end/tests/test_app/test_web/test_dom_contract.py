@@ -43,6 +43,11 @@ CONTRACT_HOOKS = [
     "data-bid-asset",
     "data-bid-form",
     "sse:changed",
+    "view-version",
+    "data-version",
+    "confirm-dialog",
+    "data-confirm-question",
+    "htmx:confirm",
 ]
 
 
@@ -120,8 +125,18 @@ class TestDomContract(BaseTest):
         toggle = select_tag(shell, "#view-toggle")
         self.assertTrue(toggle.has_attr("hidden"))
         self.assertIsNone(toggle.find_parent(id="game-view"))
+        self.assertIsNone(toggle.find_parent("header"))
+        self.assertEqual(toggle.find_next_sibling()["id"], "game-view")
         pressed = {str(button["data-view-mode"]): button["aria-pressed"] for button in toggle.select("button[data-view-mode]")}
         self.assertEqual(pressed, {"normal": "true", "market": "false"})
+
+    def test_the_shell_holds_the_confirm_dialog_outside_the_view(self) -> None:
+        dialog = select_tag(select_tag(self.get_shell(), "#game-shell"), "dialog#confirm-dialog")
+        self.assertIsNone(dialog.find_parent(id="game-view"))
+        self.assertEqual(select_tag(dialog, "[data-confirm-question]").contents, [])
+        form = select_tag(dialog, "form")
+        self.assertEqual(form["method"], "dialog")
+        self.assertEqual([str(button["value"]) for button in form.select("button[type=submit]")], ["cancel", "confirm"])
 
     def test_the_shell_loads_the_app_script_after_htmx(self) -> None:
         soup = self.get_shell()
@@ -219,3 +234,4 @@ class TestAppScriptServed(BaseTest):
         self.assertIn("#game-shell.view-market .normal-only", stylesheet)
         self.assertIn("#controls.htmx-request .clearing-indicator", stylesheet)
         self.assertIn("aria-pressed", stylesheet)
+        self.assertIn("[data-toggle].htmx-request", stylesheet)

@@ -42,6 +42,13 @@
   display: flex;
 }
 
+/* Map buttons: a buy or activation button fades while its request is in flight, so a click shows at once. */
+[data-buy].htmx-request,
+[data-toggle].htmx-request {
+  opacity: 0.4;
+  cursor: progress;
+}
+
 /* SVG elements take no notice of the hidden attribute by default. */
 svg [hidden] {
   display: none;
